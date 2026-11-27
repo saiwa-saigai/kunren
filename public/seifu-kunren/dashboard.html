@@ -78,7 +78,7 @@ body.fit main{max-width:none}
 .rbox .big{font-size:26px;font-weight:700}
 .rbox .s{font-size:12px;color:#5b6470}
 .tri{display:inline-block;width:30px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff;margin-right:4px}
-.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
+.tri.不明{background:#9aa1aa}.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
 @media (max-width:1000px){.grid{grid-template-columns:1fr}.res{grid-template-columns:1fr}}
 </style>
 </head>
@@ -217,7 +217,7 @@ function render() {
    <div class="rbox"><div class="t">透析</div><div class="big">${diaTot}名</div>
     <div class="s">入院 ${DIA_IN}・受入れ ${diaAcc}・外来 ${DIA_OUT}名<br>水の目安 1日 約${Math.round(diaTot * WATER * 10) / 10}t（1名約${WATER}t）</div></div>`;
   // incoming matrix
-  const FR = ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"], DC = ["受け入れる", "保留", "断る", "未定"];
+  const FR = ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑", "不明"], DC = ["受け入れる", "保留", "断る", "未定"];
   const triOf = f => ({"赤":"赤","黄":"黄","緑":"緑"})[f];
   const FRs = FR.filter(f => I.some(d => d.frame === f));
   $("#inc").innerHTML = !I.length ? `<p class="note" style="margin:4px 0">受信した要請はありません。</p>` : `<table><tr><th>受入枠</th>${DC.map(x => `<th>${x}</th>`).join("")}<th>計</th></tr>` +

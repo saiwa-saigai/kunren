@@ -64,7 +64,7 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:50px;padding:2px 
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;margin:1px 2px 0 0;border:1px solid #c9d2dd;background:#f3f5f8;white-space:nowrap}
 .tag.dia{background:#eaf1f8;border-color:#8fb0cf;color:#1F3A5F;font-weight:700}
 .tri{display:inline-block;width:34px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff}
-.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
+.tri.不明{background:#9aa1aa}.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
 .cards{display:none}
 .card{background:#fff;border:1px solid #dde2e8;border-left:5px solid #1F3A5F;border-radius:6px;padding:8px 11px;margin-bottom:8px}
 .card.s-高{border-left-color:#b02a2a}.card.s-中{border-left-color:#d49a00}.card.s-低{border-left-color:#2e8b57}
@@ -101,7 +101,7 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:50px;padding:2px 
   <div id="filters"></div>
   <div class="sec" id="addsec" style="display:none"><div class="sect" id="addt"><span>＋要請を追加</span><span id="addtg">▼</span></div>
     <div id="addbox" class="hide">
-      <div class="af"><label>受入枠<select id="a_frame"></select></label><label>色<select id="a_tri"><option>赤</option><option selected>黄</option><option>緑</option></select></label></div>
+      <div class="af"><label>受入枠<select id="a_frame"></select></label><label>色<select id="a_tri"><option value="" selected></option><option>赤</option><option>黄</option><option>緑</option><option>不明</option></select></label></div>
       <div class="af"><label>氏名<input id="a_name" placeholder="不明なら空欄"></label></div>
       <div class="af"><label>性<select id="a_sex"><option></option><option>男</option><option>女</option></select></label><label>年齢<input id="a_age" type="number" min="0"></label></div>
       <div class="af"><label>傷病名<input id="a_dx"></label></div>
@@ -162,8 +162,8 @@ $("#other").href = C.other[0]; $("#other").textContent = C.other[1];
 // ---- sort ----
 const ORD = {
   ward: ["3東","3西","4東","4西","6F","バックベッド","未定"], sev: ["高","中","低","未判定"], dis: ["可能","候補","未判定","不可"],
-  care: ["要","不要"], dec: ["受け入れる","保留","未定","断る","取り下げ"], tri: ["赤","黄","緑"], trans: ["担送","護送","独歩","未記入"],
-  frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑"], rcv: ["受信","未着"]
+  care: ["要","不要"], dec: ["受け入れる","保留","未定","断る","取り下げ"], trans: ["担送","護送","独歩","未記入"],
+  frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑","不明"], tri: ["赤","黄","緑","不明"], rcv: ["受信","未着"]
 };
 const SORTKEY = { sexage: "age", sp: "state" };
 let sortK = C.defaultSort, sortD = 1;
@@ -219,7 +219,7 @@ function cell(d, k) {
   if (k === "tri") return `<span class="tri ${esc(v)}">${esc(v)}</span>`;
   if (k === "name") return `<b>${esc(v || "（不明）")}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "") + (d.added ? `<br><span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : "");
   if (k === "sexage") return `${esc(d.sex)} ${esc(d.age)}`;
-  if (k === "frame") return `<span class="tri ${esc(d.tri)}">${esc(d.tri)}</span> ${esc(v)}`;
+  if (k === "frame") return `<span class="tri ${esc(d.tri)}">${d.tri === "不明" ? "—" : esc(d.tri)}</span> ${esc(v)}`;
   if (k === "sp") return `${esc(d.state)}<br><span style="color:#5b6470">${esc(d.proc)}</span>`;
   if (k === "dx" && d.res && d.res.length) return esc(v) + "<br>" + d.res.map(x => `<span class="tag">${esc(x)}</span>`).join("");
   return esc(v);
@@ -341,17 +341,17 @@ $("#rst").onclick = () => {
 };
 if (C.allowAdd) {
   $("#addsec").style.display = "";
-  $("#a_frame").innerHTML = C.addFrames.map(f => `<option>${esc(f)}</option>`).join("");
+  $("#a_frame").innerHTML = `<option value="" selected></option>` + C.addFrames.concat(["不明"]).map(f => `<option>${esc(f)}</option>`).join("");
   $("#a_res").innerHTML = C.addRes.map(r => `<label><input type="checkbox" value="${esc(r)}">${esc(r)}</label>`).join("");
   $("#addt").onclick = () => { const b = $("#addbox"); b.classList.toggle("hide"); $("#addtg").textContent = b.classList.contains("hide") ? "▼" : "▲"; };
   $("#a_go").onclick = () => {
     const no = Math.max(0, ...C.data.map(d => +d.no || 0)) + 1;
     const _n = new Date();
-    const a = {id: "a" + Date.now(), rcvAt: String(_n.getHours()).padStart(2, "0") + ":" + String(_n.getMinutes()).padStart(2, "0"), no, frame: $("#a_frame").value, tri: $("#a_tri").value, name: $("#a_name").value.trim(),
+    const a = {id: "a" + Date.now(), rcvAt: String(_n.getHours()).padStart(2, "0") + ":" + String(_n.getMinutes()).padStart(2, "0"), no, frame: $("#a_frame").value || "不明", tri: $("#a_tri").value || "不明", name: $("#a_name").value.trim(),
       sex: $("#a_sex").value, age: $("#a_age").value === "" ? "" : +$("#a_age").value, dx: $("#a_dx").value.trim(), note: $("#a_note").value.trim(), state: $("#a_state").value.trim(), proc: $("#a_proc").value.trim(), vital: $("#a_vital").value.trim(),
       res: [...document.querySelectorAll("#a_res input:checked")].map(x => x.value)};
     adds.push(a); saveAdds(); const d = mkAdd(a); C.data.push(d); auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]);
-    ["a_name","a_age","a_dx","a_note","a_state","a_proc","a_vital"].forEach(i => $("#" + i).value = ""); document.querySelectorAll("#a_res input").forEach(x => x.checked = false);
+    ["a_name","a_age","a_dx","a_note","a_state","a_proc","a_vital","a_frame","a_tri"].forEach(i => $("#" + i).value = ""); document.querySelectorAll("#a_res input").forEach(x => x.checked = false);
     $("#msg").textContent = `No.${no} を追加しました。`; render();
   };
 }
