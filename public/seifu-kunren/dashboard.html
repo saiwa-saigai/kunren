@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1F3A5F">
+<title>病院ダッシュボード｜政府訓練</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","游ゴシック",Meiryo,sans-serif;color:#23282f;background:#f2f1ee;font-size:15px;line-height:1.5}
+header{background:#fff;border-bottom:3px solid #1F3A5F;padding:8px 16px;display:flex;align-items:center;gap:10px 18px;flex-wrap:wrap}
+header h1{margin:0;font-size:20px;color:#1F3A5F}
+header .upd{font-size:13px;color:#5b6470}
+header .sp{flex:1}
+header a{color:#7A1F2B;font-weight:700;text-decoration:none;font-size:13px;border:1.5px solid #7A1F2B;padding:3px 10px;border-radius:4px;background:#fff;white-space:nowrap}
+header label{font-size:13px;color:#1F3A5F;font-weight:700;display:flex;align-items:center;gap:6px}
+header input{width:64px;font:inherit;padding:2px 6px;border:1.5px solid #1F3A5F;border-radius:4px;text-align:right}
+main{padding:12px 16px 30px;max-width:1600px;margin:0 auto}
+.note{font-size:12px;color:#5b6470;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid #dde2e8;border-top:4px solid #1F3A5F;border-radius:6px;padding:9px 12px}
+.kpi .l{font-size:13px;color:#5b6470;font-weight:700}
+.kpi .v{font-size:32px;font-weight:700;color:#1F3A5F;line-height:1.2}
+.kpi .v small{font-size:14px;color:#5b6470;font-weight:400;margin-left:3px}
+.kpi .s{font-size:12px;color:#5b6470}
+.kpi.warn{border-top-color:#b02a2a}.kpi.warn .v{color:#b02a2a}
+.kpi.ok{border-top-color:#2e8b57}
+.grid{display:grid;grid-template-columns:1.6fr 1fr;gap:12px}
+.panel{background:#fff;border:1px solid #dde2e8;border-radius:6px;padding:10px 14px;margin-bottom:12px}
+.panel h2{margin:0 0 8px;font-size:16px;color:#7A1F2B}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{background:#E8EDF3;color:#1F3A5F;text-align:right;padding:6px 8px;border-bottom:2px solid #c9d2dd;white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+td{padding:6px 8px;border-bottom:1px solid #e3e7ec;text-align:right;white-space:nowrap}
+td .dep{display:block;font-size:11px;color:#7a828c;white-space:normal}
+tr.tot td{font-weight:700;background:#f5f7fa}
+.neg{color:#b02a2a;font-weight:700}.pos{color:#2e7d4f;font-weight:700}
+.bar{position:relative;height:14px;background:#eef1f5;border-radius:3px;min-width:120px;overflow:hidden}
+.bar span{position:absolute;top:0;bottom:0;left:0}
+.bar .b1{background:#1F3A5F}.bar .b2{background:#7f9cc0}.bar .over{background:#b02a2a}
+.legend{font-size:12px;color:#5b6470;margin-top:6px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin:0 4px 0 10px;vertical-align:-1px}
+.res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rbox{border:1px solid #e3e7ec;border-radius:6px;padding:8px 10px}
+.rbox .t{font-weight:700;color:#1F3A5F;font-size:14px}
+.rbox .big{font-size:26px;font-weight:700}
+.rbox .s{font-size:12px;color:#5b6470}
+.tri{display:inline-block;width:30px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff;margin-right:4px}
+.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
+@media (max-width:1000px){.grid{grid-template-columns:1fr}.res{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<header>
+  <h1>病院ダッシュボード</h1><span class="upd" id="upd"></span><span class="sp"></span>
+  <label>臨時病床<input type="number" id="tmp" min="0" step="1">床</label>
+  <a href="patients.html">入院患者一覧</a><a href="incoming.html">受入患者一覧</a>
+</header>
+<main>
+<p class="note">入院患者一覧・受入患者一覧で、この端末のブラウザに保存した分類・判断を反映しています（自動で更新）。人工呼吸器の使用中3台と入院中の透析5名は、シナリオの数です。</p>
+<div class="kpis" id="kpis"></div>
+<div class="grid">
+  <div>
+    <div class="panel"><h2>病棟ごとの見込み</h2><div id="wards"></div>
+      <div class="legend"><i style="background:#1F3A5F"></i>在院（退院可能を除く）<i style="background:#7f9cc0"></i>受入れ（割当済み）<i style="background:#b02a2a"></i>超過</div></div>
+  </div>
+  <div>
+    <div class="panel"><h2>資源</h2><div class="res" id="res"></div></div>
+    <div class="panel"><h2>受入れ要請の判断</h2><div id="inc"></div></div>
+    <div class="panel"><h2>入院患者の分類</h2><div id="ptc"></div></div>
+  </div>
+</div>
+</main>
+<script>
+const D = {"pts": [{"id": "p1", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": false}, {"id": "p2", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p3", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p4", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p5", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p6", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p7", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p8", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p9", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p10", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p11", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p12", "ward": "3東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p13", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p14", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p15", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p16", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p17", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p18", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p19", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p20", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p21", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p22", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p23", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p24", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p25", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p26", "ward": "3東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p27", "ward": "3東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p28", "ward": "3東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p29", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p30", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p31", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p32", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p33", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": false}, {"id": "p34", "ward": "3西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p35", "ward": "3西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p36", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p37", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p38", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p39", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p40", "ward": "3西", "trans": "独歩", "sev": "低", "dis": "候補", "care": "要", "dia": true}, {"id": "p41", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p42", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p43", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p44", "ward": "3西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p45", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p46", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p47", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p48", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": true}, {"id": "p49", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p50", "ward": "3西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p51", "ward": "3西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p52", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p53", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p54", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p55", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p56", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p57", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p58", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p59", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p60", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p61", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p62", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p63", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p64", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p65", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p66", "ward": "4東", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p67", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p68", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p69", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p70", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p71", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p72", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "要", "dia": false}, {"id": "p73", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p74", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p75", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p76", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p77", "ward": "4東", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p78", "ward": "4東", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p79", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p80", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p81", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p82", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p83", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p84", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p85", "ward": "4西", "trans": "未記入", "sev": "未判定", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p86", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p87", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p88", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p89", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p90", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p91", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p92", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p93", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p94", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p95", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p96", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p97", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p98", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p99", "ward": "4西", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p100", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p101", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p102", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p103", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p104", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p105", "ward": "4西", "trans": "独歩", "sev": "低", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p106", "ward": "4西", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p107", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p108", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p109", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p110", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p111", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p112", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p113", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p114", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p115", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p116", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p117", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p118", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p119", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p120", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p121", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p122", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p123", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p124", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p125", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p126", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p127", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p128", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p129", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p130", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p131", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p132", "ward": "6F", "trans": "担送", "sev": "高", "dis": "未判定", "care": "要", "dia": false}, {"id": "p133", "ward": "6F", "trans": "護送", "sev": "中", "dis": "未判定", "care": "不要", "dia": false}, {"id": "p134", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}, {"id": "p135", "ward": "6F", "trans": "独歩", "sev": "低", "dis": "候補", "care": "不要", "dia": false}], "inc": [{"id": "i1", "frame": "人工呼吸器", "tri": "赤", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i2", "frame": "人工呼吸器", "tri": "赤", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i3", "frame": "人工呼吸器", "tri": "赤", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i4", "frame": "緩和ケア", "tri": "黄", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i5", "frame": "緩和ケア", "tri": "黄", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i6", "frame": "緩和ケア", "tri": "黄", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i7", "frame": "緩和ケア", "tri": "黄", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i8", "frame": "赤", "tri": "赤", "res": ["吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i9", "frame": "黄", "tri": "黄", "res": ["酸素"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i10", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i11", "frame": "透析", "tri": "黄", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i12", "frame": "透析", "tri": "黄", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i13", "frame": "透析", "tri": "黄", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i14", "frame": "透析", "tri": "黄", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i15", "frame": "透析", "tri": "黄", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i16", "frame": "黄", "tri": "黄", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i17", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i18", "frame": "緑", "tri": "緑", "res": ["酸素"], "sev": "低", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i19", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i20", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i21", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i22", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i23", "frame": "黄", "tri": "黄", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i24", "frame": "黄", "tri": "黄", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i25", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i26", "frame": "緑", "tri": "緑", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i27", "frame": "黄", "tri": "黄", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i28", "frame": "黄", "tri": "黄", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i29", "frame": "黄", "tri": "黄", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i30", "frame": "黄", "tri": "黄", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}]};
+const WARDS = [
+  ["3東", 35, "脳外・糖尿病代謝・呼吸器"], ["3西", 30, "循環器・透析・血管外科・リウマチ膠原病"],
+  ["4東", 60, "消化器・外科・感染症"], ["4西", 35, "整形外科"], ["6F", 40, "回復期リハ"]
+];
+const VENT_TOTAL = 6, VENT_INUSE = 3, DIA_IN = 5, DIA_OUT = 20, WATER = 0.4;
+const $ = s => document.querySelector(s);
+const ld = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
+let tmp = 0; try { tmp = +(localStorage.getItem("seifu_dash_tmp") || 0); } catch (e) {}
+$("#tmp").value = tmp;
+$("#tmp").addEventListener("input", e => { tmp = Math.max(0, +e.target.value || 0); try { localStorage.setItem("seifu_dash_tmp", tmp); } catch (er) {} render(); });
+const v = (s, d, k) => (s[d.id] && s[d.id][k] !== undefined) ? s[d.id][k] : d[k];
+const wname = w => w === "4東" ? "4東（5階含む）" : w;
+function bar(base, add, cap) {
+  const tot = base + add, scale = Math.max(cap, tot) || 1;
+  const w1 = Math.min(base, cap) / scale * 100, w2 = Math.max(0, Math.min(tot, cap) - base) / scale * 100;
+  const ov = Math.max(0, tot - cap) / scale * 100;
+  return `<div class="bar"><span class="b1" style="width:${w1}%"></span><span class="b2" style="left:${w1}%;width:${w2}%"></span><span class="over" style="left:${w1 + w2}%;width:${ov}%"></span><span style="left:${cap / scale * 100}%;width:2px;background:#23282f"></span></div>`;
+}
+function render() {
+  const sp = ld("seifu_pt_v1"), si = ld("seifu_inc_v1");
+  const P = D.pts.map(d => ({...d, sev: v(sp, d, "sev"), dis: v(sp, d, "dis"), care: v(sp, d, "care")}));
+  const I = D.inc.map(d => ({...d, dec: v(si, d, "dec"), ward: v(si, d, "ward"), sev: v(si, d, "sev"), care: v(si, d, "care")}));
+  const acc = I.filter(d => d.dec === "受け入れる");
+  // wards
+  let T = {cap: 0, cur: 0, out: 0, inn: 0};
+  let rows = WARDS.map(([w, cap, dep]) => {
+    const cur = P.filter(d => d.ward === w).length, out = P.filter(d => d.ward === w && d.dis === "可能").length;
+    const inn = acc.filter(d => d.ward === w).length, est = cur - out + inn, free = cap - est;
+    T.cap += cap; T.cur += cur; T.out += out; T.inn += inn;
+    return `<tr><td><b>${wname(w)}</b><span class="dep">${dep}</span></td><td>${cap}</td><td>${cur}</td><td>${out ? "−" + out : 0}</td><td>${inn ? "+" + inn : 0}</td><td><b>${est}</b></td><td class="${free < 0 ? "neg" : "pos"}">${free}</td><td>${bar(cur - out, inn, cap)}</td></tr>`;
+  }).join("");
+  const tinn = acc.filter(d => d.ward === "臨時病床").length;
+  rows += `<tr><td><b>臨時病床</b></td><td>${tmp}</td><td>0</td><td>0</td><td>${tinn ? "+" + tinn : 0}</td><td><b>${tinn}</b></td><td class="${tmp - tinn < 0 ? "neg" : "pos"}">${tmp - tinn}</td><td>${tmp || tinn ? bar(0, tinn, tmp) : ""}</td></tr>`;
+  const un = acc.filter(d => d.ward === "未定").length;
+  const cap = T.cap + tmp, est = T.cur - T.out + T.inn + tinn, free = cap - est;
+  rows += `<tr class="tot"><td>合計</td><td>${cap}</td><td>${T.cur}</td><td>${T.out ? "−" + T.out : 0}</td><td>${T.inn + tinn ? "+" + (T.inn + tinn) : 0}</td><td>${est}</td><td class="${free < 0 ? "neg" : "pos"}">${free}</td><td></td></tr>`;
+  $("#wards").innerHTML = `<table><tr><th>病棟</th><th>病床</th><th>在院</th><th>退院可能</th><th>受入れ</th><th>見込み</th><th>空き</th><th></th></tr>${rows}</table>` +
+    (un ? `<p class="note" style="margin-top:6px;color:#b02a2a;font-weight:700">受け入れると決めた ${un}名 は、病棟がまだ割り当てられていません（見込みに含まれていません）。</p>` : "");
+  // KPIs
+  const cnt = k => I.filter(d => d.dec === k).length;
+  const freeAll = free - un;
+  const ventNeed = VENT_INUSE + acc.filter(d => d.res.includes("人工呼吸器")).length;
+  const diaAcc = acc.filter(d => d.res.includes("透析")).length, diaTot = DIA_IN + diaAcc + DIA_OUT;
+  const k = [
+    ["在院", T.cur, "名", "入院患者一覧", ""],
+    ["病床", cap, "床", tmp ? `通常200＋臨時${tmp}` : "通常200", ""],
+    ["空床（見込み）", freeAll, "床", un ? `病棟未割当の${un}名を差し引いた数` : "退院可能・受入れを反映", freeAll < 0 ? "warn" : "ok"],
+    ["受入れ要請", I.length, "名", `受け入れる${cnt("受け入れる")}・保留${cnt("保留")}・断る${cnt("断る")}・未定${cnt("未定")}`, ""],
+    ["退院", P.filter(d => d.dis === "可能").length, "名", `可能（候補 ${P.filter(d => d.dis === "候補").length}名）`, ""],
+    ["人工呼吸器", `${ventNeed}/${VENT_TOTAL}`, "台", ventNeed > VENT_TOTAL ? `${ventNeed - VENT_TOTAL}台不足` : `残り${VENT_TOTAL - ventNeed}台`, ventNeed > VENT_TOTAL ? "warn" : "ok"],
+  ];
+  $("#kpis").innerHTML = k.map(([l, val, u, s, c]) => `<div class="kpi ${c}"><div class="l">${l}</div><div class="v">${val}<small>${u}</small></div><div class="s">${s}</div></div>`).join("");
+  // resources
+  $("#res").innerHTML = `
+   <div class="rbox"><div class="t">人工呼吸器</div><div class="big ${ventNeed > VENT_TOTAL ? "neg" : ""}">${ventNeed} / ${VENT_TOTAL}台</div>
+    <div class="s">使用中 ${VENT_INUSE}台＋受入れ ${ventNeed - VENT_INUSE}台。保有は使用中3台＋バックストック3台</div></div>
+   <div class="rbox"><div class="t">透析</div><div class="big">${diaTot}名</div>
+    <div class="s">入院 ${DIA_IN}・受入れ ${diaAcc}・外来 ${DIA_OUT}名<br>水の目安 1日 約${Math.round(diaTot * WATER * 10) / 10}t（1名約${WATER}t）</div></div>`;
+  // incoming matrix
+  const FR = ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"], DC = ["受け入れる", "保留", "断る", "未定"];
+  const triOf = f => ({"赤":"赤","黄":"黄","緑":"緑"})[f];
+  $("#inc").innerHTML = `<table><tr><th>受入枠</th>${DC.map(x => `<th>${x}</th>`).join("")}<th>計</th></tr>` +
+    FR.map(f => { const r = I.filter(d => d.frame === f); return `<tr><td>${triOf(f) ? `<span class="tri ${f}">${f}</span>` : f}</td>${DC.map(x => `<td>${r.filter(d => d.dec === x).length || ""}</td>`).join("")}<td><b>${r.length}</b></td></tr>`; }).join("") +
+    `<tr class="tot"><td>合計</td>${DC.map(x => `<td>${cnt(x)}</td>`).join("")}<td>${I.length}</td></tr></table>`;
+  // inpatient classes
+  const SV = ["高", "中", "低"];
+  $("#ptc").innerHTML = `<table><tr><th>病棟</th><th>重症度 高</th><th>中</th><th>低</th><th>搬送の配慮</th><th>退院候補</th></tr>` +
+    WARDS.map(([w]) => { const r = P.filter(d => d.ward === w); return `<tr><td>${wname(w)}</td>${SV.map(s => `<td>${r.filter(d => d.sev === s).length}</td>`).join("")}<td>${r.filter(d => d.care === "要").length}</td><td>${r.filter(d => d.dis === "候補").length}</td></tr>`; }).join("") +
+    `<tr class="tot"><td>合計</td>${SV.map(s => `<td>${P.filter(d => d.sev === s).length}</td>`).join("")}<td>${P.filter(d => d.care === "要").length}</td><td>${P.filter(d => d.dis === "候補").length}</td></tr></table>`;
+  const t = new Date(), p = n => String(n).padStart(2, "0");
+  $("#upd").textContent = `更新 ${p(t.getHours())}:${p(t.getMinutes())}:${p(t.getSeconds())}`;
+}
+window.addEventListener("storage", render);
+setInterval(render, 5000);
+render();
+</script>
+</body>
+</html>
