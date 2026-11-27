@@ -272,6 +272,9 @@ document.addEventListener("change", e => {
     const id = t.dataset.id, k = t.dataset.k; saved[id] = saved[id] || {};
     if (auto[id][k] === t.value) delete saved[id][k]; else saved[id][k] = t.value;
     if (k === "rcv") { if (t.value === "受信") { const n = new Date(); saved[id].rcvAt = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } else delete saved[id].rcvAt; }
+    if ((k === "dec" || k === "ward") && editKeys.includes("rcv") && t.value !== "未定" && val({id}, "rcv") !== "受信" && (saved[id].rcv ?? auto[id].rcv) !== "受信") {
+      const n = new Date(); saved[id].rcv = "受信"; saved[id].rcvAt = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0");
+    }
     save(); render();
   }
   if (t.matches("input.memo")) {

@@ -205,7 +205,7 @@ function render() {
     ["在院", T.cur, "名", `名簿${T.lst}名＋災害入院${T.dz}名`, ""],
     ["病床", cap, "床", tmp ? `通常200＋バックベッド${tmp}` : "通常200", ""],
     ["空床（見込み）", freeAll, "床", un ? `病棟未割当の${un}名を差し引いた数` : "退院可能・受入れを反映", freeAll < 0 ? "warn" : "ok"],
-    ["受入れ要請", I.length, "名", `受信した要請${WD ? "（取り下げ" + WD + "名を除く）" : ""}／受け入れる${cnt("受け入れる")}・保留${cnt("保留")}・断る${cnt("断る")}・未定${cnt("未定")}`, ""],
+    ["受入れ決定", cnt("受け入れる"), "名", `要請${I.length}件（保留${cnt("保留")}・断る${cnt("断る")}・未判断${cnt("未定")}${WD ? "・取り下げ" + WD : ""}）`, ""],
     ["退院", P.filter(d => d.dis === "可能").length, "名", `可能（候補 ${P.filter(d => d.dis === "候補").length}名）`, ""],
     ["人工呼吸器", `${ventNeed}/${VENT_TOTAL}`, "台", ventNeed > VENT_TOTAL ? `${ventNeed - VENT_TOTAL}台不足` : `残り${VENT_TOTAL - ventNeed}台`, ventNeed > VENT_TOTAL ? "warn" : "ok"],
   ];
