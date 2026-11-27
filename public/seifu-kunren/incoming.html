@@ -97,7 +97,7 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:50px;padding:2px 
 <aside>
   <p class="note" id="note"></p>
   <input type="search" id="q" placeholder="氏名・病名などで検索">
-  <div class="btns" style="margin-top:6px"><button class="btn sub" id="clr">絞り込みを解除</button></div>
+  <div class="btns" style="margin-top:6px"><button class="btn sub" id="clr">絞り込みを解除</button><label id="pendl" style="display:none;font-size:12px;color:#5b6470;align-items:center;gap:4px"><input type="checkbox" id="pend">未着も表示</label></div>
   <div id="filters"></div>
   <div class="sec" id="addsec" style="display:none"><div class="sect" id="addt"><span>＋要請を追加</span><span id="addtg">▼</span></div>
     <div id="addbox" class="hide">
@@ -189,9 +189,11 @@ function match(d, k) {
   const s = F[k]; if (!s.size) return true;
   const v = get(d, k); return Array.isArray(v) ? v.some(x => s.has(x)) : s.has(v);
 }
+const hidePend = d => editKeys.includes("rcv") && !$("#pend").checked && val(d, "rcv") === "未着";
 function rows(exclude) {
   const q = $("#q").value.trim();
   return C.data.filter(d => {
+    if (hidePend(d)) return false;
     for (const [k] of C.filters) if (k !== exclude && !match(d, k)) return false;
     if (q) { const t = [d.name, d.dx, d.note, d.proc, d.room, d.dr, memo(d)].join(" "); if (!t.includes(q)) return false; }
     return true;
@@ -225,7 +227,8 @@ function cell(d, k) {
 function render() {
   renderFilters();
   const list = rows().sort(cmp);
-  $("#cnt").textContent = `表示 ${list.length}名 ／ 全${C.data.length}名` + (C.allowAdd && C.data.length !== BASE_N ? `（追加${C.data.length - BASE_N}）` : "");
+  const visAll = C.data.filter(d => !hidePend(d)).length;
+  $("#cnt").textContent = `表示 ${list.length}名 ／ 全${visAll}名`;
   $("#sum").innerHTML = C.summary.map(([k, l]) => {
     const f = C.filters.find(x => x[0] === k); const opts = f ? f[2] : [];
     const c = {}; list.forEach(d => { const v = get(d, k); c[v] = (c[v] || 0) + 1; });
@@ -284,6 +287,7 @@ document.addEventListener("change", e => {
   }
 });
 $("#q").addEventListener("input", render);
+if (editKeys.includes("rcv")) { $("#pendl").style.display = "inline-flex"; $("#pend").addEventListener("change", render); }
 $("#msort").addEventListener("change", e => { const [k, d] = e.target.value.split("|"); sortK = k; sortD = +d; render(); });
 $("#clr").onclick = () => { Object.values(F).forEach(s => s.clear()); $("#q").value = ""; render(); };
 $("#ftg").onclick = () => { document.body.classList.toggle("open"); $("#ftg").textContent = document.body.classList.contains("open") ? "絞り込み・集計 ▲" : "絞り込み・集計 ▼"; };

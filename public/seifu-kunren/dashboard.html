@@ -90,7 +90,7 @@ body.fit main{max-width:none}
   <button class="fitb" id="fitb"></button><a href="patients.html">入院患者一覧</a><a href="incoming.html">受入患者一覧</a>
 </header>
 <main>
-<div class="panel" id="dispanel"><h2>災害入院（DAY1〜3）</h2>
+<div class="panel" id="dispanel"><h2>災害入院</h2>
 <div class="disrow" id="disin"></div>
 <p class="note" id="dissum" style="margin:6px 0 0"></p></div>
 <div class="kpis" id="kpis"></div>
@@ -118,11 +118,11 @@ const WARDS = [
 const VENT_TOTAL = 6, VENT_INUSE = 3, DIA_IN = 5, DIA_OUT = 20, WATER = 0.4;
 const $ = s => document.querySelector(s);
 const ld = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
-const DIS_DEF = {"3東": 7, "3西": 7, "4東": 33, "4西": 7, "6F": 11, "バックベッド": 4}, TMP_DEF = 21, START = 204, GOAL = 221;
-let st = {}; try { st = JSON.parse(localStorage.getItem("seifu_dash_v3") || "{}"); } catch (e) {}
+const DIS_DEF = {"3東": 7, "3西": 7, "4東": 33, "4西": 7, "6F": 11, "バックベッド": 4}, TMP_DEF = 4;
+let st = {}; try { st = JSON.parse(localStorage.getItem("seifu_dash_v4") || "{}"); } catch (e) {}
 if (st.dis && st.dis["臨時病床"] !== undefined) { st.dis["バックベッド"] = st.dis["臨時病床"]; delete st.dis["臨時病床"]; }
 let tmp = st.tmp ?? TMP_DEF, dis = Object.assign({}, DIS_DEF, st.dis || {});
-const saveSt = () => { try { const o = JSON.parse(localStorage.getItem("seifu_dash_v3") || "{}"); localStorage.setItem("seifu_dash_v3", JSON.stringify({...o, tmp, dis})); } catch (e) {} };
+const saveSt = () => { try { const o = JSON.parse(localStorage.getItem("seifu_dash_v4") || "{}"); localStorage.setItem("seifu_dash_v4", JSON.stringify({...o, tmp, dis})); } catch (e) {} };
 $("#tmp").value = tmp;
 $("#tmp").addEventListener("input", e => { tmp = Math.max(0, +e.target.value || 0); saveSt(); render(); });
 $("#disin").innerHTML = Object.keys(DIS_DEF).map(w => `<label>${w === "4東" ? "4東（5階含む）" : w}<input type="number" min="0" step="1" data-w="${w}">名</label>`).join("") +
@@ -132,18 +132,18 @@ fillDis();
 $("#disin").addEventListener("input", e => { if (!e.target.dataset.w) return; dis[e.target.dataset.w] = Math.max(0, +e.target.value || 0); saveSt(); render(); });
 const LIFE = [
   ["電気", [["復電","g"],["発電機","y"],["停電","r"]], 0],
-  ["水", [["通常","g"],["給水車","y"],["枯渇","r"]], 1],
-  ["酸素", [["供給あり","g"],["残り少ない","y"],["枯渇","r"]], 0],
-  ["医薬品", [["充足","g"],["不足","y"],["枯渇","r"]], 2],
+  ["水", [["通常","g"],["給水車","y"],["枯渇","r"]], 2],
+  ["酸素", [["供給あり","g"],["残り少ない","y"],["枯渇","r"]], 2],
+  ["医薬品", [["充足","g"],["不足","y"],["枯渇","r"]], 1],
   ["食料・飲料水", [["充足","g"],["不足","y"],["枯渇","r"]], 1],
-  ["リネン", [["充足","g"],["不足","y"],["なし","r"]], 1],
-  ["エレベーター", [["使用可","g"],["点検待ち","y"],["使用不可","r"]], 1],
+  ["リネン", [["充足","g"],["不足","y"],["なし","r"]], 2],
+  ["エレベーター", [["使用可","g"],["点検待ち","y"],["使用不可","r"]], 2],
   ["CT・手術室", [["使用可","g"],["一部可","y"],["使用不可","r"]], 2],
 ];
 const STAFF = [["医師", 25, 18], ["看護師", 140, 87], ["その他", 103, 64]];
 let life = Object.assign({}, Object.fromEntries(LIFE.map(([n,,d]) => [n, d])), st.life || {});
 let staff = st.staff || Object.fromEntries(STAFF.map(([n,,a]) => [n, {a, s: 0}]));
-const saveAll = () => { try { localStorage.setItem("seifu_dash_v3", JSON.stringify({tmp, dis, life, staff})); } catch (e) {} };
+const saveAll = () => { try { localStorage.setItem("seifu_dash_v4", JSON.stringify({tmp, dis, life, staff})); } catch (e) {} };
 function renderLife() {
   $("#life").innerHTML = LIFE.map(([n, opts]) => { const [t, c] = opts[life[n]] || opts[0]; return `<div class="lt ${c}" data-n="${n}"><div class="ln">${n}</div><div class="ls">${t}</div></div>`; }).join("");
 }
@@ -192,7 +192,7 @@ function render() {
   T.cur += tdz; T.dz += tdz;
   const un = acc.filter(d => d.ward === "未定").length;
   const cap = T.cap + tmp, est = T.cur - T.out + T.inn + tinn, free = cap - est;
-  $("#dissum").innerHTML = `合計 <b>${T.dz}名</b>（名簿${T.lst}名＋災害入院${T.dz}名＝在院${T.cur}名）。開始時（DAY3終了時）${START}名／DAY4終了時の想定${GOAL}名。今の見込みは <b>${est}名</b>（開始から${est - T.cur >= 0 ? "+" : ""}${est - T.cur}名）。` + (T.cur !== START ? `<b style="color:#b02a2a">　開始時の在院が${START}名と${T.cur - START > 0 ? "+" : ""}${T.cur - START}名ずれています。</b>` : "");
+  $("#dissum").innerHTML = `合計 <b>${T.dz}名</b>（名簿${T.lst}名＋災害入院${T.dz}名＝在院${T.cur}名）。今の見込みは <b>${est}名</b>（開始から${est - T.cur >= 0 ? "+" : ""}${est - T.cur}名）。`;
   rows += `<tr class="tot"><td>合計</td><td>${cap}</td><td>${T.lst}</td><td>${T.dz}</td><td>${T.cur}</td><td>${T.out ? "−" + T.out : 0}</td><td>${T.inn + tinn ? "+" + (T.inn + tinn) : 0}</td><td>${est}</td><td class="${free < 0 ? "neg" : "pos"}">${free}</td><td>${bar(est, cap)}</td></tr>`;
   $("#wards").innerHTML = `<table><tr><th>病棟</th><th>病床</th><th>名簿</th><th>災害入院</th><th>在院</th><th>退院可能</th><th>受入れ</th><th>見込み</th><th>空き</th><th>使用率</th></tr>${rows}</table>` +
     (un ? `<p class="note" style="margin-top:6px;color:#b02a2a;font-weight:700">受け入れると決めた ${un}名 は、病棟がまだ割り当てられていません（見込みに含まれていません）。</p>` : "");
@@ -219,8 +219,9 @@ function render() {
   // incoming matrix
   const FR = ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"], DC = ["受け入れる", "保留", "断る", "未定"];
   const triOf = f => ({"赤":"赤","黄":"黄","緑":"緑"})[f];
-  $("#inc").innerHTML = `<table><tr><th>受入枠</th>${DC.map(x => `<th>${x}</th>`).join("")}<th>計</th></tr>` +
-    FR.map(f => { const r = I.filter(d => d.frame === f); return `<tr><td>${triOf(f) ? `<span class="tri ${f}">${f}</span>` : f}</td>${DC.map(x => `<td>${r.filter(d => d.dec === x).length || ""}</td>`).join("")}<td><b>${r.length}</b></td></tr>`; }).join("") +
+  const FRs = FR.filter(f => I.some(d => d.frame === f));
+  $("#inc").innerHTML = !I.length ? `<p class="note" style="margin:4px 0">受信した要請はありません。</p>` : `<table><tr><th>受入枠</th>${DC.map(x => `<th>${x}</th>`).join("")}<th>計</th></tr>` +
+    FRs.map(f => { const r = I.filter(d => d.frame === f); return `<tr><td>${triOf(f) ? `<span class="tri ${f}">${f}</span>` : f}</td>${DC.map(x => `<td>${r.filter(d => d.dec === x).length || ""}</td>`).join("")}<td><b>${r.length}</b></td></tr>`; }).join("") +
     `<tr class="tot"><td>合計</td>${DC.map(x => `<td>${cnt(x)}</td>`).join("")}<td>${I.length}</td></tr></table>` + (WD ? `<p class="note" style="margin:6px 0 0">取り下げ ${WD}名は除いています。</p>` : "");
   // inpatient classes
   const SV = ["高", "中", "低"];
