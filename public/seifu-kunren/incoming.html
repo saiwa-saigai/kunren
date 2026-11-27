@@ -36,6 +36,9 @@ input[type=search]{width:100%;font:inherit;padding:6px 9px;border:1.5px solid #b
 .btn.sub{border-color:#9aa5b3;color:#5b6470}
 .btns{display:flex;flex-wrap:wrap;gap:6px}
 .sbox{margin-bottom:6px}
+.af{display:flex;gap:6px;margin:5px 0}.af label{flex:1;font-size:12px;color:#5b6470;display:flex;flex-direction:column}.af input,.af select{font:inherit;font-size:13px;padding:3px 5px;border:1.5px solid #b9c4d2;border-radius:4px;background:#fff;width:100%}
+.af.ck{flex-wrap:wrap;gap:4px 10px}.af.ck label{flex:none;flex-direction:row;align-items:center;gap:3px;font-size:12px;color:#23282f}.af.ck input{width:auto}
+.tag.add{background:#fbf3f4;border-color:#d9aeb4;color:#7A1F2B;font-weight:700}.del{font:inherit;font-size:11px;border:1px solid #d9aeb4;background:#fff;color:#7A1F2B;border-radius:4px;padding:0 5px;cursor:pointer;margin-left:3px}
 .sbox .st{font-size:12px;font-weight:700;color:#1F3A5F}
 .sbox .row{display:flex;justify-content:space-between;font-size:13px;padding:0 6px;border-radius:4px;cursor:pointer}
 .sbox .row:hover{background:#eef2f7}
@@ -53,9 +56,9 @@ td.nw{white-space:nowrap}
 td.c-dx{min-width:130px}
 td.c-note,td.c-sp{min-width:84px}
 td.c-vital{min-width:84px;word-break:break-all}
-td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:74px}
+td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:90px}
 td select.chg,.card select.chg{border-color:#7A1F2B;background:#fbf3f4}
-td input.memo{font:inherit;font-size:12px;width:100%;min-width:72px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
+td input.memo{font:inherit;font-size:12px;width:100%;min-width:66px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;margin:1px 2px 0 0;border:1px solid #c9d2dd;background:#f3f5f8;white-space:nowrap}
 .tag.dia{background:#eaf1f8;border-color:#8fb0cf;color:#1F3A5F;font-weight:700}
 .tri{display:inline-block;width:34px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff}
@@ -94,6 +97,17 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:72px;padding:2px 
   <input type="search" id="q" placeholder="氏名・病名などで検索">
   <div class="btns" style="margin-top:6px"><button class="btn sub" id="clr">絞り込みを解除</button></div>
   <div id="filters"></div>
+  <div class="sec" id="addsec" style="display:none"><div class="sect" id="addt"><span>＋要請を追加</span><span id="addtg">▼</span></div>
+    <div id="addbox" class="hide">
+      <div class="af"><label>受入枠<select id="a_frame"></select></label><label>色<select id="a_tri"><option>赤</option><option selected>黄</option><option>緑</option></select></label></div>
+      <div class="af"><label>氏名<input id="a_name" placeholder="不明なら空欄"></label></div>
+      <div class="af"><label>性<select id="a_sex"><option></option><option>男</option><option>女</option></select></label><label>年齢<input id="a_age" type="number" min="0"></label></div>
+      <div class="af"><label>傷病名<input id="a_dx"></label></div>
+      <div class="af ck" id="a_res"></div>
+      <div class="af"><label>特記<input id="a_note"></label></div>
+      <button class="btn" id="a_go">追加する</button>
+    </div>
+  </div>
   <div class="sec"><div class="sect" id="sumt"><span>集計（表示中）</span><span id="sumtg">▲</span></div><div id="sum"></div></div>
   <div class="sec"><div class="sect"><span>保存（この端末のブラウザの中だけ）</span></div>
     <div class="btns"><button class="btn" id="exp">書き出し（CSV）</button><button class="btn" id="impb">読み込み</button><input type="file" id="imp" accept=".csv" class="hide"><button class="btn sub" id="rst">初期化</button></div>
@@ -107,12 +121,23 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:72px;padding:2px 
 </main>
 </div>
 <script>
-const C = {"title": "受入患者一覧", "key": "seifu_inc_v1", "other": ["patients.html", "入院患者一覧へ"], "data": [{"id": "i1", "no": 1, "frame": "人工呼吸器", "name": "浜口 清隆", "age": 74, "sex": "男", "tri": "赤", "dx": "くも膜下出血後", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "3/134/63/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i2", "no": 2, "frame": "人工呼吸器", "name": "森下 美智子", "age": 77, "sex": "女", "tri": "赤", "dx": "低酸素脳症", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "4/122/64/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i3", "no": 3, "frame": "人工呼吸器", "name": "岡部 恒夫", "age": 68, "sex": "男", "tri": "赤", "dx": "ALS", "state": "GCS2-T-2", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "5/130/53/12/98%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i4", "no": 4, "frame": "緩和ケア", "name": "湯浅 光男", "age": 76, "sex": "男", "tri": "黄", "dx": "膵臓癌", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/108/60/14/95%", "note": "膵臓癌ターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i5", "no": 5, "frame": "緩和ケア", "name": "北野 芳江", "age": 79, "sex": "女", "tri": "黄", "dx": "肝臓がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/112/62/13/95%", "note": "肝臓がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i6", "no": 6, "frame": "緩和ケア", "name": "松浦 高明", "age": 71, "sex": "男", "tri": "黄", "dx": "肺がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/104/58/15/94%", "note": "肺がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i7", "no": 7, "frame": "緩和ケア", "name": "谷 千代", "age": 73, "sex": "女", "tri": "黄", "dx": "大腸がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/116/66/14/96%", "note": "大腸がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i8", "no": 8, "frame": "赤", "name": "曽根 政男", "age": 66, "sex": "男", "tri": "赤", "dx": "被殻出血", "state": "寝たきり", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "10/128/70/14/97%", "note": "脳出血後", "res": ["吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i9", "no": 9, "frame": "黄", "name": "草野 智恵", "age": 84, "sex": "女", "tri": "黄", "dx": "心不全", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/144/86/20/95%(2L)", "note": "酸素投与", "res": ["酸素"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i10", "no": 10, "frame": "緑", "name": "小柳 千夏", "age": 70, "sex": "女", "tri": "緑", "dx": "関節リウマチ", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "ADL全介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i11", "no": 11, "frame": "透析", "name": "田畑 和彦", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i12", "no": 12, "frame": "透析", "name": "垣内 春江", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i13", "no": 13, "frame": "透析", "name": "水谷 健吾", "age": 81, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i14", "no": 14, "frame": "透析", "name": "植田 敏夫", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i15", "no": 15, "frame": "透析", "name": "大西 峰子", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i16", "no": 16, "frame": "黄", "name": "土井 誠一", "age": 72, "sex": "男", "tri": "黄", "dx": "糖尿病性足潰瘍", "state": "車椅子", "proc": "注入（インスリン）", "course": "軽快", "vital": "15/138/78/14/97%", "note": "糖尿病代謝内科：インスリン注入・血糖測定", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i17", "no": 17, "frame": "緑", "name": "住田 良和", "age": 69, "sex": "男", "tri": "緑", "dx": "肝硬変（食道静脈瘤結紮後）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/126/70/14/96%", "note": "消化器内科：内服治療継続・飲酒指導", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i18", "no": 18, "frame": "緑", "name": "岩崎 和代", "age": 75, "sex": "女", "tri": "緑", "dx": "間質性肺炎", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/124/68/16/96%", "note": "呼吸器内科：酸素使用なし・労作時呼吸困難あり", "res": ["酸素"], "sev": "低", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i19", "no": 19, "frame": "緑", "name": "黒田 千鶴", "age": 82, "sex": "女", "tri": "緑", "dx": "大腿骨頸部骨折術後", "state": "寝たきり", "proc": "なし", "course": "軽快", "vital": "15/130/74/14/98%", "note": "整形外科（術後）：リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i20", "no": 20, "frame": "緑", "name": "西村 光彦", "age": 80, "sex": "男", "tri": "緑", "dx": "腰椎圧迫骨折（保存療法）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/120/70/14/98%", "note": "整形外科：コルセット装着・移動介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i21", "no": 21, "frame": "緑", "name": "東 秀雄", "age": 72, "sex": "男", "tri": "緑", "dx": "閉塞性動脈硬化症（バイパス術後）", "state": "車椅子", "proc": "フットケア処置", "course": "変化なし", "vital": "15/132/72/14/97%", "note": "血管外科（末梢血管）：足潰瘍処置継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i22", "no": 22, "frame": "緑", "name": "米田 房子", "age": 65, "sex": "女", "tri": "緑", "dx": "下腿静脈瘤術後", "state": "安定", "proc": "なし", "course": "軽快", "vital": "15/128/74/14/98%", "note": "血管外科（末梢血管）：弾性ストッキング着用", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i23", "no": 23, "frame": "黄", "name": "笹川 邦夫", "age": 78, "sex": "男", "tri": "黄", "dx": "反回神経麻痺（誤嚥性肺炎反復）", "state": "車椅子", "proc": "注入", "course": "変化なし", "vital": "15/122/70/15/97%", "note": "耳鼻咽喉科：とろみ食・経管栄養一部", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i24", "no": 24, "frame": "黄", "name": "森岡 進", "age": 76, "sex": "男", "tri": "黄", "dx": "膀胱癌術後（回腸導管）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/130/72/14/98%", "note": "泌尿器科：ストーマ使用・自己導柳指導", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i25", "no": 25, "frame": "緑", "name": "片岡 達也", "age": 85, "sex": "男", "tri": "緑", "dx": "前立腺癌（ホルモン療法中）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/97%", "note": "泌尿器科：ADL要介助・内服継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i26", "no": 26, "frame": "緑", "name": "富永 佳代", "age": 81, "sex": "女", "tri": "緑", "dx": "慢性硬膜下血腫術後", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/134/74/14/98%", "note": "脳神経外科：左片麻痺・リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i27", "no": 27, "frame": "黄", "name": "大前 茂", "age": 74, "sex": "男", "tri": "黄", "dx": "脳梗塞後遺症（右片麻痺）", "state": "寝たきり", "proc": "注入", "course": "変化なし", "vital": "15/128/70/14/98%", "note": "脳神経外科：右片麻痺・嚥下訓練中", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i28", "no": 28, "frame": "黄", "name": "三田 澄江", "age": 77, "sex": "女", "tri": "黄", "dx": "心不全（増悪改善後）", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/142/82/16/97%", "note": "循環器内科：塩分制限・体重管理", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i29", "no": 29, "frame": "黄", "name": "古川 順一", "age": 80, "sex": "男", "tri": "黄", "dx": "大動脈弁狭窄症（TAVI後）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/138/76/14/98%", "note": "循環器内科：創部観察・抗血栓薬継続", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i30", "no": 30, "frame": "黄", "name": "浅野 佐知子", "age": 68, "sex": "女", "tri": "黄", "dx": "結腸癌術後（人工肛門）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "消化器外科：ストーマ使用・退院調整中", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}], "filters": [["frame", "受入枠", ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"]], ["tri", "トリアージ", ["赤", "黄", "緑"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]], ["resf", "必要な処置", ["人工呼吸器", "透析", "吸引", "気切", "注入", "緩和ケア"]], ["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "臨時病床"]]], "edits": [["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "臨時病床"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]]], "summary": [["dec", "受入れの判断"], ["ward", "割当病棟"], ["frame", "受入枠"], ["tri", "トリアージ"]], "cols": [["name", "氏名"], ["no", "No"], ["frame", "色・受入枠"], ["sexage", "性・年齢"], ["dx", "傷病名"], ["sp", "初回診察／処置"], ["vital", "バイタル"], ["note", "特記"]], "defaultSort": "no", "note": "重症度・搬送の配慮はトリアージと処置から自動で付けた仮の分類です。受入れの判断と割当病棟は画面で入力します。"};
+const C = {"title": "受入患者一覧", "key": "seifu_inc_v1", "other": ["patients.html", "入院患者一覧へ"], "data": [{"id": "i1", "no": 1, "frame": "人工呼吸器", "name": "浜口 清隆", "age": 74, "sex": "男", "tri": "赤", "dx": "くも膜下出血後", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "3/134/63/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i2", "no": 2, "frame": "人工呼吸器", "name": "森下 美智子", "age": 77, "sex": "女", "tri": "赤", "dx": "低酸素脳症", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "4/122/64/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i3", "no": 3, "frame": "人工呼吸器", "name": "岡部 恒夫", "age": 68, "sex": "男", "tri": "赤", "dx": "ALS", "state": "GCS2-T-2", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "5/130/53/12/98%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i4", "no": 4, "frame": "緩和ケア", "name": "湯浅 光男", "age": 76, "sex": "男", "tri": "黄", "dx": "膵臓癌", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/108/60/14/95%", "note": "膵臓癌ターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i5", "no": 5, "frame": "緩和ケア", "name": "北野 芳江", "age": 79, "sex": "女", "tri": "黄", "dx": "肝臓がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/112/62/13/95%", "note": "肝臓がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i6", "no": 6, "frame": "緩和ケア", "name": "松浦 高明", "age": 71, "sex": "男", "tri": "黄", "dx": "肺がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/104/58/15/94%", "note": "肺がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i7", "no": 7, "frame": "緩和ケア", "name": "谷 千代", "age": 73, "sex": "女", "tri": "黄", "dx": "大腸がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/116/66/14/96%", "note": "大腸がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i8", "no": 8, "frame": "赤", "name": "曽根 政男", "age": 66, "sex": "男", "tri": "赤", "dx": "被殻出血", "state": "寝たきり", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "10/128/70/14/97%", "note": "脳出血後", "res": ["吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i9", "no": 9, "frame": "黄", "name": "草野 智恵", "age": 84, "sex": "女", "tri": "黄", "dx": "心不全", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/144/86/20/95%(2L)", "note": "酸素投与", "res": ["酸素"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i10", "no": 10, "frame": "緑", "name": "小柳 千夏", "age": 70, "sex": "女", "tri": "緑", "dx": "関節リウマチ", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "ADL全介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i11", "no": 11, "frame": "透析", "name": "田畑 和彦", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i12", "no": 12, "frame": "透析", "name": "垣内 春江", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i13", "no": 13, "frame": "透析", "name": "水谷 健吾", "age": 81, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i14", "no": 14, "frame": "透析", "name": "植田 敏夫", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i15", "no": 15, "frame": "透析", "name": "大西 峰子", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i16", "no": 16, "frame": "黄", "name": "土井 誠一", "age": 72, "sex": "男", "tri": "黄", "dx": "糖尿病性足潰瘍", "state": "車椅子", "proc": "注入（インスリン）", "course": "軽快", "vital": "15/138/78/14/97%", "note": "糖尿病代謝内科：インスリン注入・血糖測定", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i17", "no": 17, "frame": "緑", "name": "住田 良和", "age": 69, "sex": "男", "tri": "緑", "dx": "肝硬変（食道静脈瘤結紮後）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/126/70/14/96%", "note": "消化器内科：内服治療継続・飲酒指導", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i18", "no": 18, "frame": "緑", "name": "岩崎 和代", "age": 75, "sex": "女", "tri": "緑", "dx": "間質性肺炎", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/124/68/16/96%", "note": "呼吸器内科：酸素使用なし・労作時呼吸困難あり", "res": ["酸素"], "sev": "低", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i19", "no": 19, "frame": "緑", "name": "黒田 千鶴", "age": 82, "sex": "女", "tri": "緑", "dx": "大腿骨頸部骨折術後", "state": "寝たきり", "proc": "なし", "course": "軽快", "vital": "15/130/74/14/98%", "note": "整形外科（術後）：リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i20", "no": 20, "frame": "緑", "name": "西村 光彦", "age": 80, "sex": "男", "tri": "緑", "dx": "腰椎圧迫骨折（保存療法）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/120/70/14/98%", "note": "整形外科：コルセット装着・移動介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i21", "no": 21, "frame": "緑", "name": "東 秀雄", "age": 72, "sex": "男", "tri": "緑", "dx": "閉塞性動脈硬化症（バイパス術後）", "state": "車椅子", "proc": "フットケア処置", "course": "変化なし", "vital": "15/132/72/14/97%", "note": "血管外科（末梢血管）：足潰瘍処置継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i22", "no": 22, "frame": "緑", "name": "米田 房子", "age": 65, "sex": "女", "tri": "緑", "dx": "下腿静脈瘤術後", "state": "安定", "proc": "なし", "course": "軽快", "vital": "15/128/74/14/98%", "note": "血管外科（末梢血管）：弾性ストッキング着用", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i23", "no": 23, "frame": "黄", "name": "笹川 邦夫", "age": 78, "sex": "男", "tri": "黄", "dx": "反回神経麻痺（誤嚥性肺炎反復）", "state": "車椅子", "proc": "注入", "course": "変化なし", "vital": "15/122/70/15/97%", "note": "耳鼻咽喉科：とろみ食・経管栄養一部", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i24", "no": 24, "frame": "黄", "name": "森岡 進", "age": 76, "sex": "男", "tri": "黄", "dx": "膀胱癌術後（回腸導管）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/130/72/14/98%", "note": "泌尿器科：ストーマ使用・自己導柳指導", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i25", "no": 25, "frame": "緑", "name": "片岡 達也", "age": 85, "sex": "男", "tri": "緑", "dx": "前立腺癌（ホルモン療法中）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/97%", "note": "泌尿器科：ADL要介助・内服継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i26", "no": 26, "frame": "緑", "name": "富永 佳代", "age": 81, "sex": "女", "tri": "緑", "dx": "慢性硬膜下血腫術後", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/134/74/14/98%", "note": "脳神経外科：左片麻痺・リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i27", "no": 27, "frame": "黄", "name": "大前 茂", "age": 74, "sex": "男", "tri": "黄", "dx": "脳梗塞後遺症（右片麻痺）", "state": "寝たきり", "proc": "注入", "course": "変化なし", "vital": "15/128/70/14/98%", "note": "脳神経外科：右片麻痺・嚥下訓練中", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i28", "no": 28, "frame": "黄", "name": "三田 澄江", "age": 77, "sex": "女", "tri": "黄", "dx": "心不全（増悪改善後）", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/142/82/16/97%", "note": "循環器内科：塩分制限・体重管理", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i29", "no": 29, "frame": "黄", "name": "古川 順一", "age": 80, "sex": "男", "tri": "黄", "dx": "大動脈弁狭窄症（TAVI後）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/138/76/14/98%", "note": "循環器内科：創部観察・抗血栓薬継続", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i30", "no": 30, "frame": "黄", "name": "浅野 佐知子", "age": 68, "sex": "女", "tri": "黄", "dx": "結腸癌術後（人工肛門）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "消化器外科：ストーマ使用・退院調整中", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}], "filters": [["frame", "受入枠", ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"]], ["tri", "トリアージ", ["赤", "黄", "緑"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]], ["resf", "必要な処置", ["人工呼吸器", "透析", "吸引", "気切", "注入", "緩和ケア"]], ["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る", "取り下げ"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "バックベッド"]]], "edits": [["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る", "取り下げ"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "バックベッド"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]]], "summary": [["dec", "受入れの判断"], ["ward", "割当病棟"], ["frame", "受入枠"], ["tri", "トリアージ"]], "cols": [["name", "氏名"], ["no", "No"], ["frame", "色・受入枠"], ["sexage", "性・年齢"], ["dx", "傷病名"], ["sp", "初回診察／処置"], ["vital", "バイタル"], ["note", "特記"]], "defaultSort": "no", "allowAdd": true, "addFrames": ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"], "addRes": ["人工呼吸器", "透析", "吸引", "気切", "注入", "酸素", "緩和ケア"], "note": "重症度・搬送の配慮はトリアージと処置から自動で付けた仮の分類です。受入れの判断と割当病棟は画面で入力します。"};
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let saved = {};
 try { saved = JSON.parse(localStorage.getItem(C.key) || "{}"); } catch (e) { saved = {}; }
+Object.values(saved).forEach(o => { if (o && o.ward === "臨時病床") o.ward = "バックベッド"; });
 const save = () => { try { localStorage.setItem(C.key, JSON.stringify(saved)); } catch (e) {} };
+const ADDKEY = C.key + "_add";
+let adds = []; if (C.allowAdd) { try { adds = JSON.parse(localStorage.getItem(ADDKEY) || "[]"); } catch (e) { adds = []; } }
+const saveAdds = () => { try { localStorage.setItem(ADDKEY, JSON.stringify(adds)); } catch (e) {} };
+const BASE_N = C.data.length;
+function mkAdd(a) {
+  const res = a.res || [];
+  return {...a, added: true, state: "", proc: res.join("、"), vital: "", sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
+    care: (a.tri === "赤" || res.some(x => ["人工呼吸器","透析","吸引","気切","酸素"].includes(x))) ? "要" : "不要", dec: "未定", ward: "未定"};
+}
+adds.forEach(a => C.data.push(mkAdd(a)));
 const auto = {}; C.data.forEach(d => { auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]); });
 const val = (d, k) => (saved[d.id] && saved[d.id][k] !== undefined) ? saved[d.id][k] : d[k];
 const memo = d => (saved[d.id] && saved[d.id].memo) || "";
@@ -131,8 +156,8 @@ $("#other").href = C.other[0]; $("#other").textContent = C.other[1];
 
 // ---- sort ----
 const ORD = {
-  ward: ["3東","3西","4東","4西","6F","臨時病床","未定"], sev: ["高","中","低","未判定"], dis: ["可能","候補","未判定","不可"],
-  care: ["要","不要"], dec: ["受け入れる","保留","未定","断る"], tri: ["赤","黄","緑"], trans: ["担送","護送","独歩","未記入"],
+  ward: ["3東","3西","4東","4西","6F","バックベッド","未定"], sev: ["高","中","低","未判定"], dis: ["可能","候補","未判定","不可"],
+  care: ["要","不要"], dec: ["受け入れる","保留","未定","断る","取り下げ"], tri: ["赤","黄","緑"], trans: ["担送","護送","独歩","未記入"],
   frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑"]
 };
 const SORTKEY = { sexage: "age", sp: "state" };
@@ -184,8 +209,8 @@ const NW = ["room","dr","adm","ward","sex","age","trans","los","no","tri","frame
 function cell(d, k) {
   const v = d[k];
   if (k === "tri") return `<span class="tri ${esc(v)}">${esc(v)}</span>`;
-  if (k === "name") return `<b>${esc(v)}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "");
-  if (k === "sexage") return `${esc(d.sex)} ${d.age}`;
+  if (k === "name") return `<b>${esc(v || "（氏名不明）")}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "") + (d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : "");
+  if (k === "sexage") return `${esc(d.sex)} ${esc(d.age)}`;
   if (k === "frame") return `<span class="tri ${esc(d.tri)}">${esc(d.tri)}</span> ${esc(v)}`;
   if (k === "sp") return `${esc(d.state)}<br><span style="color:#5b6470">${esc(d.proc)}</span>`;
   if (k === "dx" && d.res && d.res.length) return esc(v) + "<br>" + d.res.map(x => `<span class="tag">${esc(x)}</span>`).join("");
@@ -194,7 +219,7 @@ function cell(d, k) {
 function render() {
   renderFilters();
   const list = rows().sort(cmp);
-  $("#cnt").textContent = `表示 ${list.length}名 ／ 全${C.data.length}名`;
+  $("#cnt").textContent = `表示 ${list.length}名 ／ 全${C.data.length}名` + (C.allowAdd && C.data.length !== BASE_N ? `（追加${C.data.length - BASE_N}）` : "");
   $("#sum").innerHTML = C.summary.map(([k, l]) => {
     const f = C.filters.find(x => x[0] === k); const opts = f ? f[2] : [];
     const c = {}; list.forEach(d => { const v = get(d, k); c[v] = (c[v] || 0) + 1; });
@@ -216,13 +241,17 @@ function render() {
     const extra = pt
       ? `<div class="meta">主治医 ${esc(d.dr)}</div>`
       : `<div class="meta">${esc(d.state)}／${esc(d.proc)}／${esc(d.vital)}</div>` + (d.note ? `<div class="meta">${esc(d.note)}</div>` : "");
-    return `<div class="card s-${esc(val(d,"sev"))}"><div class="nm">${esc(d.name)}${d.dia ? ' <span class="tag dia">透析</span>' : ""}</div>${head}
+    return `<div class="card s-${esc(val(d,"sev"))}"><div class="nm">${esc(d.name || "（氏名不明）")}${d.dia ? ' <span class="tag dia">透析</span>' : ""}${d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : ""}</div>${head}
       <div class="dx">${esc(d.dx)}${(d.res||[]).map(x => ` <span class="tag">${esc(x)}</span>`).join("")}</div>${extra}
       <div class="ed">${C.edits.map(([k, l, o]) => `<label>${l}${sel(d, k, o)}</label>`).join("")}
       <label class="full">メモ<input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></label></div></div>`;
   }).join("") : `<div class="empty">該当する患者はいません</div>`;
 }
 document.addEventListener("click", e => {
+  const dl = e.target.closest("button[data-del]");
+  if (dl) { const id = dl.dataset.del; if (!confirm("追加した要請を削除します。よろしいですか。")) return;
+    adds = adds.filter(a => a.id !== id); saveAdds(); const i = C.data.findIndex(d => d.id === id); if (i >= 0) C.data.splice(i, 1);
+    delete saved[id]; delete auto[id]; save(); render(); return; }
   const h = e.target.closest("th[data-s]");
   if (h) { const k = h.dataset.s; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = 1; } render(); return; }
   const c = e.target.closest(".chip, .sbox .row"); if (!c) return;
@@ -253,9 +282,9 @@ $("#sumt").onclick = () => { const s = $("#sum"); s.classList.toggle("hide"); $(
 const csvq = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
 const plain = (d, k) => k === "frame" ? `${d.tri}／${d.frame}` : k === "sexage" ? `${d.sex} ${d.age}` : k === "sp" ? `${d.state}／${d.proc}` : d[k];
 $("#exp").onclick = () => {
-  const head = ["id", ...C.cols.map(c => c[1]), ...C.edits.map(e => e[1]), "メモ"];
+  const head = ["id", ...C.cols.map(c => c[1]), ...C.edits.map(e => e[1]), "メモ"].concat(C.allowAdd ? ["_add"] : []);
   const lines = [head.map(csvq).join(",")].concat(C.data.map(d =>
-    [d.id, ...C.cols.map(([k]) => plain(d, k)), ...C.edits.map(([k]) => val(d, k)), memo(d)].map(csvq).join(",")));
+    [d.id, ...C.cols.map(([k]) => plain(d, k)), ...C.edits.map(([k]) => val(d, k)), memo(d)].concat(C.allowAdd ? [d.added ? JSON.stringify(adds.find(a => a.id === d.id)) : ""] : []).map(csvq).join(",")));
   const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv"});
   const a = document.createElement("a"); const t = new Date(); const p = n => String(n).padStart(2, "0");
   a.href = URL.createObjectURL(blob);
@@ -280,19 +309,36 @@ $("#imp").onchange = async e => {
   const h = rowsIn[0] || []; const idi = h.indexOf("id");
   if (idi < 0) { $("#msg").textContent = "このページで書き出したCSVではありません。"; return; }
   let n = 0;
+  const ai = h.indexOf("_add");
   rowsIn.slice(1).forEach(r => {
+    if (ai >= 0 && r[ai] && !auto[r[idi]]) { try { const a = JSON.parse(r[ai]); adds.push(a); const d = mkAdd(a); C.data.push(d); auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]); } catch (er) {} }
     const id = r[idi]; if (!auto[id]) return;
     saved[id] = {};
     C.edits.forEach(([k, l]) => { const i = h.indexOf(l); if (i >= 0 && r[i] !== undefined && r[i] !== auto[id][k]) saved[id][k] = r[i]; });
     const mi = h.indexOf("メモ"); if (mi >= 0 && r[mi]) saved[id].memo = r[mi];
     n++;
   });
-  save(); render(); $("#msg").textContent = `${n}名分を読み込みました。`; e.target.value = "";
+  save(); saveAdds(); render(); $("#msg").textContent = `${n}名分を読み込みました。`; e.target.value = "";
 };
 $("#rst").onclick = () => {
   if (!confirm("画面で変更した分類・判断・メモをすべて消して、最初の状態に戻します。よろしいですか。")) return;
   saved = {}; save(); render(); $("#msg").textContent = "初期化しました。";
 };
+if (C.allowAdd) {
+  $("#addsec").style.display = "";
+  $("#a_frame").innerHTML = C.addFrames.map(f => `<option>${esc(f)}</option>`).join("");
+  $("#a_res").innerHTML = C.addRes.map(r => `<label><input type="checkbox" value="${esc(r)}">${esc(r)}</label>`).join("");
+  $("#addt").onclick = () => { const b = $("#addbox"); b.classList.toggle("hide"); $("#addtg").textContent = b.classList.contains("hide") ? "▼" : "▲"; };
+  $("#a_go").onclick = () => {
+    const no = Math.max(0, ...C.data.map(d => +d.no || 0)) + 1;
+    const a = {id: "a" + Date.now(), no, frame: $("#a_frame").value, tri: $("#a_tri").value, name: $("#a_name").value.trim(),
+      sex: $("#a_sex").value, age: $("#a_age").value === "" ? "" : +$("#a_age").value, dx: $("#a_dx").value.trim(), note: $("#a_note").value.trim(),
+      res: [...document.querySelectorAll("#a_res input:checked")].map(x => x.value)};
+    adds.push(a); saveAdds(); const d = mkAdd(a); C.data.push(d); auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]);
+    ["a_name","a_age","a_dx","a_note"].forEach(i => $("#" + i).value = ""); document.querySelectorAll("#a_res input").forEach(x => x.checked = false);
+    $("#msg").textContent = `No.${no} を追加しました。`; render();
+  };
+}
 render();
 </script>
 </body>
