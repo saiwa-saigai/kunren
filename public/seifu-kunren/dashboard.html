@@ -52,6 +52,8 @@ body.fit{overflow:hidden;height:100vh}
 body.fit #stage{position:absolute;top:0;background:#f2f1ee}
 body.fit main{max-width:none}
 .fitb{font:inherit;font-size:13px;font-weight:700;color:#1F3A5F;border:1.5px solid #1F3A5F;background:#fff;padding:3px 10px;border-radius:4px;cursor:pointer;white-space:nowrap}
+.grid > div{display:flex;flex-direction:column}
+.grid > div > .panel:last-child{flex:1}
 .h2r{display:flex;justify-content:space-between;align-items:center}
 .mini{font:inherit;font-size:12px;padding:2px 9px;border:1.5px solid #9aa5b3;background:#fff;color:#5b6470;border-radius:6px;cursor:pointer;font-weight:400}
 .life{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -173,9 +175,9 @@ function render() {
   const P = D.pts.map(d => ({...d, sev: v(sp, d, "sev"), dis: v(sp, d, "dis"), care: v(sp, d, "care")}));
   let adds = []; try { adds = JSON.parse(localStorage.getItem("seifu_inc_v1_add") || "[]"); } catch (e) {}
   const AD = adds.map(a => ({id: a.id, frame: a.frame, tri: a.tri, res: a.res || [], sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
-    care: (a.tri === "赤" || (a.res || []).some(x => ["人工呼吸器","透析","吸引","気切","酸素"].includes(x))) ? "要" : "不要", dec: "未定", ward: "未定"}));
-  const IA = D.inc.concat(AD).map(d => ({...d, dec: v(si, d, "dec"), ward: (w => w === "臨時病床" ? "バックベッド" : w)(v(si, d, "ward")), sev: v(si, d, "sev"), care: v(si, d, "care")}));
-  const I = IA.filter(d => d.dec !== "取り下げ"), WD = IA.length - I.length;
+    care: (a.tri === "赤" || (a.res || []).some(x => ["人工呼吸器","透析","吸引","気切","酸素"].includes(x))) ? "要" : "不要", dec: "未定", ward: "未定", rcv: "受信"}));
+  const IA = D.inc.map(d => ({...d, rcv: "未着"})).concat(AD).map(d => ({...d, rcv: v(si, d, "rcv"), dec: v(si, d, "dec"), ward: (w => w === "臨時病床" ? "バックベッド" : w)(v(si, d, "ward")), sev: v(si, d, "sev"), care: v(si, d, "care")}));
+  const RC = IA.filter(d => d.rcv === "受信"), I = RC.filter(d => d.dec !== "取り下げ"), WD = RC.length - I.length;
   const acc = I.filter(d => d.dec === "受け入れる");
   // wards
   let T = {cap: 0, cur: 0, out: 0, inn: 0, lst: 0, dz: 0};
@@ -203,7 +205,7 @@ function render() {
     ["在院", T.cur, "名", `名簿${T.lst}名＋災害入院${T.dz}名`, ""],
     ["病床", cap, "床", tmp ? `通常200＋バックベッド${tmp}` : "通常200", ""],
     ["空床（見込み）", freeAll, "床", un ? `病棟未割当の${un}名を差し引いた数` : "退院可能・受入れを反映", freeAll < 0 ? "warn" : "ok"],
-    ["受入れ要請", I.length, "名", `元${D.inc.length}${AD.length ? "＋追加" + AD.length : ""}${WD ? "−取り下げ" + WD : ""}／受け入れる${cnt("受け入れる")}・保留${cnt("保留")}・断る${cnt("断る")}・未定${cnt("未定")}`, ""],
+    ["受入れ要請", I.length, "名", `受信した要請${WD ? "（取り下げ" + WD + "名を除く）" : ""}／受け入れる${cnt("受け入れる")}・保留${cnt("保留")}・断る${cnt("断る")}・未定${cnt("未定")}`, ""],
     ["退院", P.filter(d => d.dis === "可能").length, "名", `可能（候補 ${P.filter(d => d.dis === "候補").length}名）`, ""],
     ["人工呼吸器", `${ventNeed}/${VENT_TOTAL}`, "台", ventNeed > VENT_TOTAL ? `${ventNeed - VENT_TOTAL}台不足` : `残り${VENT_TOTAL - ventNeed}台`, ventNeed > VENT_TOTAL ? "warn" : "ok"],
   ];

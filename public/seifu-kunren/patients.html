@@ -38,7 +38,9 @@ input[type=search]{width:100%;font:inherit;padding:6px 9px;border:1.5px solid #b
 .sbox{margin-bottom:6px}
 .af{display:flex;gap:6px;margin:5px 0}.af label{flex:1;font-size:12px;color:#5b6470;display:flex;flex-direction:column}.af input,.af select{font:inherit;font-size:13px;padding:3px 5px;border:1.5px solid #b9c4d2;border-radius:4px;background:#fff;width:100%}
 .af.ck{flex-wrap:wrap;gap:4px 10px}.af.ck label{flex:none;flex-direction:row;align-items:center;gap:3px;font-size:12px;color:#23282f}.af.ck input{width:auto}
-.tag.add{background:#fbf3f4;border-color:#d9aeb4;color:#7A1F2B;font-weight:700}.del{font:inherit;font-size:11px;border:1px solid #d9aeb4;background:#fff;color:#7A1F2B;border-radius:4px;padding:0 5px;cursor:pointer;margin-left:3px}
+.tag.add{background:#fbf3f4;border-color:#d9aeb4;color:#7A1F2B;font-weight:700}tr.pend td{background:#f1f1f1;color:#8a9099}tr.pend td b{color:#6c737c}.card.pend{background:#f1f1f1;opacity:.85}
+.rt{display:block;font-size:11px;color:#2e7d4f;font-weight:700}
+.del{font:inherit;font-size:11px;border:1px solid #d9aeb4;background:#fff;color:#7A1F2B;border-radius:4px;padding:0 5px;cursor:pointer;margin-left:3px}
 .sbox .st{font-size:12px;font-weight:700;color:#1F3A5F}
 .sbox .row{display:flex;justify-content:space-between;font-size:13px;padding:0 6px;border-radius:4px;cursor:pointer}
 .sbox .row:hover{background:#eef2f7}
@@ -53,12 +55,12 @@ tr:hover td{background:#f7f9fc}
 th.c-name{left:0;z-index:3}
 td.c-name{position:sticky;left:0;z-index:1;border-right:1px solid #e3e7ec}
 td.nw{white-space:nowrap}
-td.c-dx{min-width:130px}
-td.c-note,td.c-sp{min-width:84px}
-td.c-vital{min-width:84px;word-break:break-all}
-td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:90px}
+td.c-dx{min-width:112px}
+td.c-note,td.c-sp{min-width:76px}
+td.c-vital{min-width:72px;word-break:break-all}
+td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:84px}
 td select.chg,.card select.chg{border-color:#7A1F2B;background:#fbf3f4}
-td input.memo{font:inherit;font-size:12px;width:100%;min-width:66px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
+td input.memo{font:inherit;font-size:12px;width:100%;min-width:58px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;margin:1px 2px 0 0;border:1px solid #c9d2dd;background:#f3f5f8;white-space:nowrap}
 .tag.dia{background:#eaf1f8;border-color:#8fb0cf;color:#1F3A5F;font-weight:700}
 .tri{display:inline-block;width:34px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff}
@@ -134,7 +136,7 @@ const saveAdds = () => { try { localStorage.setItem(ADDKEY, JSON.stringify(adds)
 const BASE_N = C.data.length;
 function mkAdd(a) {
   const res = a.res || [];
-  return {...a, added: true, state: "", proc: res.join("、"), vital: "", sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
+  return {...a, added: true, rcv: "受信", state: "", proc: res.join("、"), vital: "", sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
     care: (a.tri === "赤" || res.some(x => ["人工呼吸器","透析","吸引","気切","酸素"].includes(x))) ? "要" : "不要", dec: "未定", ward: "未定"};
 }
 adds.forEach(a => C.data.push(mkAdd(a)));
@@ -158,7 +160,7 @@ $("#other").href = C.other[0]; $("#other").textContent = C.other[1];
 const ORD = {
   ward: ["3東","3西","4東","4西","6F","バックベッド","未定"], sev: ["高","中","低","未判定"], dis: ["可能","候補","未判定","不可"],
   care: ["要","不要"], dec: ["受け入れる","保留","未定","断る","取り下げ"], tri: ["赤","黄","緑"], trans: ["担送","護送","独歩","未記入"],
-  frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑"]
+  frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑"], rcv: ["受信","未着"]
 };
 const SORTKEY = { sexage: "age", sp: "state" };
 let sortK = C.defaultSort, sortD = 1;
@@ -203,7 +205,8 @@ function renderFilters() {
 }
 function sel(d, k, opts) {
   const v = val(d, k), chg = auto[d.id][k] !== v;
-  return `<select class="${chg ? "chg" : ""}" data-id="${d.id}" data-k="${k}">` + opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("") + `</select>`;
+  const rt = k === "rcv" && v === "受信" ? `<span class="rt">受信 ${esc((saved[d.id] && saved[d.id].rcvAt) || d.rcvAt || "")}</span>` : "";
+  return `<select class="${chg ? "chg" : ""}" ${k === "rcv" ? 'style="max-width:62px"' : ""} data-id="${d.id}" data-k="${k}">` + opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("") + `</select>` + rt;
 }
 const NW = ["room","dr","adm","ward","sex","age","trans","los","no","tri","frame","name","sexage"];
 function cell(d, k) {
@@ -228,7 +231,7 @@ function render() {
   }).join("");
   const ar = k => sortK === k ? `<span class="ar">${sortD > 0 ? "▲" : "▼"}</span>` : "";
   $("#th").innerHTML = `<tr>${allCols.map(([k, l]) => `<th class="c-${k}" data-s="${k}">${l}${ar(k)}</th>`).join("")}</tr>`;
-  $("#tb").innerHTML = list.length ? list.map(d => `<tr>${C.cols.map(([k]) => `<td class="${NW.includes(k) ? "nw" : ""} c-${k}">${cell(d, k)}</td>`).join("")}` +
+  $("#tb").innerHTML = list.length ? list.map(d => `<tr class="${editKeys.includes("rcv") && val(d, "rcv") === "未着" ? "pend" : ""}">${C.cols.map(([k]) => `<td class="${NW.includes(k) ? "nw" : ""} c-${k}">${cell(d, k)}</td>`).join("")}` +
     C.edits.map(([k, l, o]) => `<td class="nw">${sel(d, k, o)}</td>`).join("") +
     `<td class="c-memo"><input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></td></tr>`).join("")
     : `<tr><td colspan="99" class="empty">該当する患者はいません</td></tr>`;
@@ -241,7 +244,7 @@ function render() {
     const extra = pt
       ? `<div class="meta">主治医 ${esc(d.dr)}</div>`
       : `<div class="meta">${esc(d.state)}／${esc(d.proc)}／${esc(d.vital)}</div>` + (d.note ? `<div class="meta">${esc(d.note)}</div>` : "");
-    return `<div class="card s-${esc(val(d,"sev"))}"><div class="nm">${esc(d.name || "（氏名不明）")}${d.dia ? ' <span class="tag dia">透析</span>' : ""}${d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : ""}</div>${head}
+    return `<div class="card s-${esc(val(d,"sev"))} ${editKeys.includes("rcv") && val(d, "rcv") === "未着" ? "pend" : ""}"><div class="nm">${esc(d.name || "（氏名不明）")}${d.dia ? ' <span class="tag dia">透析</span>' : ""}${d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : ""}</div>${head}
       <div class="dx">${esc(d.dx)}${(d.res||[]).map(x => ` <span class="tag">${esc(x)}</span>`).join("")}</div>${extra}
       <div class="ed">${C.edits.map(([k, l, o]) => `<label>${l}${sel(d, k, o)}</label>`).join("")}
       <label class="full">メモ<input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></label></div></div>`;
@@ -265,6 +268,7 @@ document.addEventListener("change", e => {
   if (t.matches("select[data-k]")) {
     const id = t.dataset.id, k = t.dataset.k; saved[id] = saved[id] || {};
     if (auto[id][k] === t.value) delete saved[id][k]; else saved[id][k] = t.value;
+    if (k === "rcv") { if (t.value === "受信") { const n = new Date(); saved[id].rcvAt = String(n.getHours()).padStart(2, "0") + ":" + String(n.getMinutes()).padStart(2, "0"); } else delete saved[id].rcvAt; }
     save(); render();
   }
   if (t.matches("input.memo")) {
@@ -282,9 +286,9 @@ $("#sumt").onclick = () => { const s = $("#sum"); s.classList.toggle("hide"); $(
 const csvq = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
 const plain = (d, k) => k === "frame" ? `${d.tri}／${d.frame}` : k === "sexage" ? `${d.sex} ${d.age}` : k === "sp" ? `${d.state}／${d.proc}` : d[k];
 $("#exp").onclick = () => {
-  const head = ["id", ...C.cols.map(c => c[1]), ...C.edits.map(e => e[1]), "メモ"].concat(C.allowAdd ? ["_add"] : []);
+  const head = ["id", ...C.cols.map(c => c[1]), ...C.edits.map(e => e[1]), "メモ"].concat(editKeys.includes("rcv") ? ["受信時刻"] : [], C.allowAdd ? ["_add"] : []);
   const lines = [head.map(csvq).join(",")].concat(C.data.map(d =>
-    [d.id, ...C.cols.map(([k]) => plain(d, k)), ...C.edits.map(([k]) => val(d, k)), memo(d)].concat(C.allowAdd ? [d.added ? JSON.stringify(adds.find(a => a.id === d.id)) : ""] : []).map(csvq).join(",")));
+    [d.id, ...C.cols.map(([k]) => plain(d, k)), ...C.edits.map(([k]) => val(d, k)), memo(d)].concat(editKeys.includes("rcv") ? [(saved[d.id] && saved[d.id].rcvAt) || d.rcvAt || ""] : [], C.allowAdd ? [d.added ? JSON.stringify(adds.find(a => a.id === d.id)) : ""] : []).map(csvq).join(",")));
   const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv"});
   const a = document.createElement("a"); const t = new Date(); const p = n => String(n).padStart(2, "0");
   a.href = URL.createObjectURL(blob);
@@ -316,6 +320,7 @@ $("#imp").onchange = async e => {
     saved[id] = {};
     C.edits.forEach(([k, l]) => { const i = h.indexOf(l); if (i >= 0 && r[i] !== undefined && r[i] !== auto[id][k]) saved[id][k] = r[i]; });
     const mi = h.indexOf("メモ"); if (mi >= 0 && r[mi]) saved[id].memo = r[mi];
+    const ti = h.indexOf("受信時刻"); if (ti >= 0 && r[ti] && !String(id).startsWith("a")) saved[id].rcvAt = r[ti];
     n++;
   });
   save(); saveAdds(); render(); $("#msg").textContent = `${n}名分を読み込みました。`; e.target.value = "";
@@ -331,7 +336,8 @@ if (C.allowAdd) {
   $("#addt").onclick = () => { const b = $("#addbox"); b.classList.toggle("hide"); $("#addtg").textContent = b.classList.contains("hide") ? "▼" : "▲"; };
   $("#a_go").onclick = () => {
     const no = Math.max(0, ...C.data.map(d => +d.no || 0)) + 1;
-    const a = {id: "a" + Date.now(), no, frame: $("#a_frame").value, tri: $("#a_tri").value, name: $("#a_name").value.trim(),
+    const _n = new Date();
+    const a = {id: "a" + Date.now(), rcvAt: String(_n.getHours()).padStart(2, "0") + ":" + String(_n.getMinutes()).padStart(2, "0"), no, frame: $("#a_frame").value, tri: $("#a_tri").value, name: $("#a_name").value.trim(),
       sex: $("#a_sex").value, age: $("#a_age").value === "" ? "" : +$("#a_age").value, dx: $("#a_dx").value.trim(), note: $("#a_note").value.trim(),
       res: [...document.querySelectorAll("#a_res input:checked")].map(x => x.value)};
     adds.push(a); saveAdds(); const d = mkAdd(a); C.data.push(d); auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]);
