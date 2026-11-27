@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#1F3A5F">
+<meta name="format-detection" content="telephone=no">
+<title>受入患者一覧｜政府訓練</title>
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Hiragino Sans","Yu Gothic UI","游ゴシック",Meiryo,sans-serif;color:#23282f;background:#f5f4f1;font-size:14px;line-height:1.55;display:flex;flex-direction:column}
+header{flex:none;background:#fff;border-bottom:3px solid #1F3A5F;padding:7px 14px;display:flex;align-items:center;gap:8px 14px;flex-wrap:wrap}
+header h1{margin:0;font-size:18px;color:#1F3A5F;white-space:nowrap}
+header .cnt{color:#5b6470;font-size:13px;white-space:nowrap}
+header .sp{flex:1}
+header a,.hbtn{color:#7A1F2B;font-weight:700;text-decoration:none;font-size:13px;border:1.5px solid #7A1F2B;padding:3px 10px;border-radius:4px;background:#fff;font-family:inherit;cursor:pointer;white-space:nowrap}
+.hbtn{display:none;color:#1F3A5F;border-color:#1F3A5F}
+.layout{flex:1;min-height:0;display:grid;grid-template-columns:260px 1fr}
+aside{overflow:auto;background:#fff;border-right:1px solid #dde2e8;padding:10px 12px 30px}
+main{min-width:0;min-height:0;display:flex;flex-direction:column;padding:8px 10px 10px}
+.note{font-size:12px;color:#5b6470;margin:0 0 8px}
+.sec{border-top:1px solid #e6e9ee;padding-top:8px;margin-top:8px}
+.sect{font-weight:700;color:#7A1F2B;font-size:13px;margin-bottom:4px;display:flex;justify-content:space-between;cursor:pointer}
+input[type=search]{width:100%;font:inherit;padding:6px 9px;border:1.5px solid #b9c4d2;border-radius:6px}
+.fg{margin:6px 0 4px}
+.fg .lab{font-size:12px;font-weight:700;color:#5b6470;margin-bottom:2px}
+.fg .cs{display:flex;flex-wrap:wrap;gap:4px}
+.chip{border:1.5px solid #b9c4d2;background:#fff;color:#2e3a48;border-radius:999px;padding:1px 8px;font:inherit;font-size:12px;cursor:pointer}
+.chip.on{background:#1F3A5F;border-color:#1F3A5F;color:#fff}
+.chip .n{opacity:.7;margin-left:3px;font-size:11px}
+.btn{font:inherit;font-size:12px;padding:4px 10px;border:1.5px solid #1F3A5F;background:#fff;color:#1F3A5F;border-radius:6px;cursor:pointer}
+.btn.sub{border-color:#9aa5b3;color:#5b6470}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.sbox{margin-bottom:6px}
+.sbox .st{font-size:12px;font-weight:700;color:#1F3A5F}
+.sbox .row{display:flex;justify-content:space-between;font-size:13px;padding:0 6px;border-radius:4px;cursor:pointer}
+.sbox .row:hover{background:#eef2f7}
+.sbox .row b{color:#1F3A5F}
+.tblwrap{flex:1;min-height:0;overflow:auto;background:#fff;border:1px solid #dde2e8;border-radius:6px}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{position:sticky;top:0;background:#E8EDF3;color:#1F3A5F;text-align:left;padding:6px 6px;border-bottom:2px solid #c9d2dd;white-space:normal;z-index:2;vertical-align:bottom;cursor:pointer;user-select:none}
+th:hover{background:#dbe3ec}
+th .ar{font-size:10px;margin-left:3px;color:#7A1F2B}
+td{padding:5px 6px;border-bottom:1px solid #e3e7ec;vertical-align:top;background:#fff}
+tr:hover td{background:#f7f9fc}
+th.c-name{left:0;z-index:3}
+td.c-name{position:sticky;left:0;z-index:1;border-right:1px solid #e3e7ec}
+td.nw{white-space:nowrap}
+td.c-dx{min-width:130px}
+td.c-note,td.c-sp{min-width:84px}
+td.c-vital{min-width:84px;word-break:break-all}
+td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:74px}
+td select.chg,.card select.chg{border-color:#7A1F2B;background:#fbf3f4}
+td input.memo{font:inherit;font-size:12px;width:100%;min-width:72px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
+.tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;margin:1px 2px 0 0;border:1px solid #c9d2dd;background:#f3f5f8;white-space:nowrap}
+.tag.dia{background:#eaf1f8;border-color:#8fb0cf;color:#1F3A5F;font-weight:700}
+.tri{display:inline-block;width:34px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff}
+.tri.赤{background:#c0392b}.tri.黄{background:#e0b000;color:#2a2a2a}.tri.緑{background:#2e8b57}
+.cards{display:none}
+.card{background:#fff;border:1px solid #dde2e8;border-left:5px solid #1F3A5F;border-radius:6px;padding:8px 11px;margin-bottom:8px}
+.card.s-高{border-left-color:#b02a2a}.card.s-中{border-left-color:#d49a00}.card.s-低{border-left-color:#2e8b57}
+.card .nm{font-weight:700;font-size:16px}
+.card .meta{font-size:13px;color:#5b6470}
+.card .dx{margin:3px 0}
+.card .ed{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.card .ed label{font-size:12px;color:#5b6470;display:flex;flex-direction:column}
+.card .ed select,.card .ed input{font:inherit;font-size:14px;padding:4px 6px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff}
+.card .ed .full{grid-column:1/-1}
+.msort{display:none;margin-bottom:8px;font:inherit;padding:5px 8px;border:1.5px solid #b9c4d2;border-radius:6px;background:#fff;width:100%}
+.empty{padding:30px;text-align:center;color:#7a828c}
+.hide{display:none}
+@media (max-width:900px){
+ .hbtn{display:inline-block}
+ .layout{display:block;overflow:auto}
+ aside{display:none;border-right:none;border-bottom:2px solid #1F3A5F}
+ body.open aside{display:block}
+ main{padding:8px}
+ .tblwrap{display:none}
+ .cards{display:block}
+ .msort{display:block}
+}
+@media print{aside,header a,.hbtn{display:none}.layout{display:block}body{display:block;background:#fff}.tblwrap{overflow:visible;border:none}th,td.c-name{position:static}td select,td input{border:none;background:none;-webkit-appearance:none;appearance:none;padding:0}}
+</style>
+</head>
+<body>
+<header><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><span class="sp"></span><button class="hbtn" id="ftg">絞り込み・集計 ▼</button><a id="other"></a></header>
+<div class="layout">
+<aside>
+  <p class="note" id="note"></p>
+  <input type="search" id="q" placeholder="氏名・病名などで検索">
+  <div class="btns" style="margin-top:6px"><button class="btn sub" id="clr">絞り込みを解除</button></div>
+  <div id="filters"></div>
+  <div class="sec"><div class="sect" id="sumt"><span>集計（表示中）</span><span id="sumtg">▲</span></div><div id="sum"></div></div>
+  <div class="sec"><div class="sect"><span>保存（この端末のブラウザの中だけ）</span></div>
+    <div class="btns"><button class="btn" id="exp">書き出し（CSV）</button><button class="btn" id="impb">読み込み</button><input type="file" id="imp" accept=".csv" class="hide"><button class="btn sub" id="rst">初期化</button></div>
+    <p class="note" id="msg" style="margin-top:4px"></p>
+  </div>
+</aside>
+<main>
+  <div class="tblwrap"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div>
+  <select class="msort" id="msort"></select>
+  <div class="cards" id="cards"></div>
+</main>
+</div>
+<script>
+const C = {"title": "受入患者一覧", "key": "seifu_inc_v1", "other": ["patients.html", "入院患者一覧へ"], "data": [{"id": "i1", "no": 1, "frame": "人工呼吸器", "name": "浜口 清隆", "age": 74, "sex": "男", "tri": "赤", "dx": "くも膜下出血後", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "3/134/63/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i2", "no": 2, "frame": "人工呼吸器", "name": "森下 美智子", "age": 77, "sex": "女", "tri": "赤", "dx": "低酸素脳症", "state": "GCS1-1-1", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "4/122/64/12/99%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i3", "no": 3, "frame": "人工呼吸器", "name": "岡部 恒夫", "age": 68, "sex": "男", "tri": "赤", "dx": "ALS", "state": "GCS2-T-2", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "5/130/53/12/98%", "note": "人工呼吸器", "res": ["人工呼吸器", "吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i4", "no": 4, "frame": "緩和ケア", "name": "湯浅 光男", "age": 76, "sex": "男", "tri": "黄", "dx": "膵臓癌", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/108/60/14/95%", "note": "膵臓癌ターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i5", "no": 5, "frame": "緩和ケア", "name": "北野 芳江", "age": 79, "sex": "女", "tri": "黄", "dx": "肝臓がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/112/62/13/95%", "note": "肝臓がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i6", "no": 6, "frame": "緩和ケア", "name": "松浦 高明", "age": 71, "sex": "男", "tri": "黄", "dx": "肺がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/104/58/15/94%", "note": "肺がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i7", "no": 7, "frame": "緩和ケア", "name": "谷 千代", "age": 73, "sex": "女", "tri": "黄", "dx": "大腸がん", "state": "寝たきり", "proc": "緩和ケア", "course": "変化なし", "vital": "15/116/66/14/96%", "note": "大腸がんターミナル", "res": ["緩和ケア"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i8", "no": 8, "frame": "赤", "name": "曽根 政男", "age": 66, "sex": "男", "tri": "赤", "dx": "被殻出血", "state": "寝たきり", "proc": "気切、注入、吸引", "course": "変化なし", "vital": "10/128/70/14/97%", "note": "脳出血後", "res": ["吸引", "気切", "注入"], "sev": "高", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i9", "no": 9, "frame": "黄", "name": "草野 智恵", "age": 84, "sex": "女", "tri": "黄", "dx": "心不全", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/144/86/20/95%(2L)", "note": "酸素投与", "res": ["酸素"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i10", "no": 10, "frame": "緑", "name": "小柳 千夏", "age": 70, "sex": "女", "tri": "緑", "dx": "関節リウマチ", "state": "寝たきり", "proc": "なし", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "ADL全介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i11", "no": 11, "frame": "透析", "name": "田畑 和彦", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i12", "no": 12, "frame": "透析", "name": "垣内 春江", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i13", "no": 13, "frame": "透析", "name": "水谷 健吾", "age": 81, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/140/80/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i14", "no": 14, "frame": "透析", "name": "植田 敏夫", "age": 63, "sex": "男", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i15", "no": 15, "frame": "透析", "name": "大西 峰子", "age": 66, "sex": "女", "tri": "黄", "dx": "慢性腎不全", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/134/76/14/98%", "note": "維持透析", "res": ["透析"], "sev": "中", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i16", "no": 16, "frame": "黄", "name": "土井 誠一", "age": 72, "sex": "男", "tri": "黄", "dx": "糖尿病性足潰瘍", "state": "車椅子", "proc": "注入（インスリン）", "course": "軽快", "vital": "15/138/78/14/97%", "note": "糖尿病代謝内科：インスリン注入・血糖測定", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i17", "no": 17, "frame": "緑", "name": "住田 良和", "age": 69, "sex": "男", "tri": "緑", "dx": "肝硬変（食道静脈瘤結紮後）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/126/70/14/96%", "note": "消化器内科：内服治療継続・飲酒指導", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i18", "no": 18, "frame": "緑", "name": "岩崎 和代", "age": 75, "sex": "女", "tri": "緑", "dx": "間質性肺炎", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/124/68/16/96%", "note": "呼吸器内科：酸素使用なし・労作時呼吸困難あり", "res": ["酸素"], "sev": "低", "care": "要", "dec": "未定", "ward": "未定"}, {"id": "i19", "no": 19, "frame": "緑", "name": "黒田 千鶴", "age": 82, "sex": "女", "tri": "緑", "dx": "大腿骨頸部骨折術後", "state": "寝たきり", "proc": "なし", "course": "軽快", "vital": "15/130/74/14/98%", "note": "整形外科（術後）：リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i20", "no": 20, "frame": "緑", "name": "西村 光彦", "age": 80, "sex": "男", "tri": "緑", "dx": "腰椎圧迫骨折（保存療法）", "state": "車椅子", "proc": "なし", "course": "変化なし", "vital": "15/120/70/14/98%", "note": "整形外科：コルセット装着・移動介助", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i21", "no": 21, "frame": "緑", "name": "東 秀雄", "age": 72, "sex": "男", "tri": "緑", "dx": "閉塞性動脈硬化症（バイパス術後）", "state": "車椅子", "proc": "フットケア処置", "course": "変化なし", "vital": "15/132/72/14/97%", "note": "血管外科（末梢血管）：足潰瘍処置継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i22", "no": 22, "frame": "緑", "name": "米田 房子", "age": 65, "sex": "女", "tri": "緑", "dx": "下腿静脈瘤術後", "state": "安定", "proc": "なし", "course": "軽快", "vital": "15/128/74/14/98%", "note": "血管外科（末梢血管）：弾性ストッキング着用", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i23", "no": 23, "frame": "黄", "name": "笹川 邦夫", "age": 78, "sex": "男", "tri": "黄", "dx": "反回神経麻痺（誤嚥性肺炎反復）", "state": "車椅子", "proc": "注入", "course": "変化なし", "vital": "15/122/70/15/97%", "note": "耳鼻咽喉科：とろみ食・経管栄養一部", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i24", "no": 24, "frame": "黄", "name": "森岡 進", "age": 76, "sex": "男", "tri": "黄", "dx": "膀胱癌術後（回腸導管）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/130/72/14/98%", "note": "泌尿器科：ストーマ使用・自己導柳指導", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i25", "no": 25, "frame": "緑", "name": "片岡 達也", "age": 85, "sex": "男", "tri": "緑", "dx": "前立腺癌（ホルモン療法中）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/136/78/14/97%", "note": "泌尿器科：ADL要介助・内服継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i26", "no": 26, "frame": "緑", "name": "富永 佳代", "age": 81, "sex": "女", "tri": "緑", "dx": "慢性硬膜下血腫術後", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/134/74/14/98%", "note": "脳神経外科：左片麻痺・リハビリ継続", "res": [], "sev": "低", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i27", "no": 27, "frame": "黄", "name": "大前 茂", "age": 74, "sex": "男", "tri": "黄", "dx": "脳梗塞後遺症（右片麻痺）", "state": "寝たきり", "proc": "注入", "course": "変化なし", "vital": "15/128/70/14/98%", "note": "脳神経外科：右片麻痺・嚥下訓練中", "res": ["注入"], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i28", "no": 28, "frame": "黄", "name": "三田 澄江", "age": 77, "sex": "女", "tri": "黄", "dx": "心不全（増悪改善後）", "state": "車椅子", "proc": "なし", "course": "軽快", "vital": "15/142/82/16/97%", "note": "循環器内科：塩分制限・体重管理", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i29", "no": 29, "frame": "黄", "name": "古川 順一", "age": 80, "sex": "男", "tri": "黄", "dx": "大動脈弁狭窄症（TAVI後）", "state": "安定", "proc": "なし", "course": "変化なし", "vital": "15/138/76/14/98%", "note": "循環器内科：創部観察・抗血栓薬継続", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}, {"id": "i30", "no": 30, "frame": "黄", "name": "浅野 佐知子", "age": 68, "sex": "女", "tri": "黄", "dx": "結腸癌術後（人工肛門）", "state": "車椅子", "proc": "ストーマ処置", "course": "変化なし", "vital": "15/126/72/14/98%", "note": "消化器外科：ストーマ使用・退院調整中", "res": [], "sev": "中", "care": "不要", "dec": "未定", "ward": "未定"}], "filters": [["frame", "受入枠", ["人工呼吸器", "透析", "緩和ケア", "赤", "黄", "緑"]], ["tri", "トリアージ", ["赤", "黄", "緑"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]], ["resf", "必要な処置", ["人工呼吸器", "透析", "吸引", "気切", "注入", "緩和ケア"]], ["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "バックベッド"]]], "edits": [["dec", "受入れの判断", ["未定", "受け入れる", "保留", "断る"]], ["ward", "割当病棟", ["未定", "3東", "3西", "4東", "4西", "6F", "バックベッド"]], ["sev", "重症度", ["高", "中", "低", "未判定"]], ["care", "搬送の配慮", ["要", "不要"]]], "summary": [["dec", "受入れの判断"], ["ward", "割当病棟"], ["frame", "受入枠"], ["tri", "トリアージ"]], "cols": [["name", "氏名"], ["no", "No"], ["frame", "色・受入枠"], ["sexage", "性・年齢"], ["dx", "傷病名"], ["sp", "初回診察／処置"], ["vital", "バイタル"], ["note", "特記"]], "defaultSort": "no", "note": "重症度・搬送の配慮はトリアージと処置から自動で付けた仮の分類です。受入れの判断と割当病棟は画面で入力します。"};
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+let saved = {};
+try { saved = JSON.parse(localStorage.getItem(C.key) || "{}"); } catch (e) { saved = {}; }
+Object.values(saved).forEach(o => { if (o && o.ward === "臨時病床") o.ward = "バックベッド"; });
+const save = () => { try { localStorage.setItem(C.key, JSON.stringify(saved)); } catch (e) {} };
+const auto = {}; C.data.forEach(d => { auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]); });
+const val = (d, k) => (saved[d.id] && saved[d.id][k] !== undefined) ? saved[d.id][k] : d[k];
+const memo = d => (saved[d.id] && saved[d.id].memo) || "";
+const editKeys = C.edits.map(e => e[0]);
+const get = (d, k) => {
+  if (editKeys.includes(k)) return val(d, k);
+  if (k === "agegrp") return d.age < 65 ? "〜64" : d.age < 80 ? "65〜79" : "80〜";
+  if (k === "diaf") return d.dia ? "透析あり" : "";
+  if (k === "resf") return d.res || [];
+  return d[k];
+};
+const F = {}; C.filters.forEach(([k]) => F[k] = new Set());
+$("#ttl").textContent = C.title; document.title = C.title + "｜政府訓練";
+$("#note").textContent = C.note;
+$("#other").href = C.other[0]; $("#other").textContent = C.other[1];
+
+// ---- sort ----
+const ORD = {
+  ward: ["3東","3西","4東","4西","6F","バックベッド","未定"], sev: ["高","中","低","未判定"], dis: ["可能","候補","未判定","不可"],
+  care: ["要","不要"], dec: ["受け入れる","保留","未定","断る"], tri: ["赤","黄","緑"], trans: ["担送","護送","独歩","未記入"],
+  frame: ["人工呼吸器","透析","緩和ケア","赤","黄","緑"]
+};
+const SORTKEY = { sexage: "age", sp: "state" };
+let sortK = C.defaultSort, sortD = 1;
+function sv(d, k) {
+  k = SORTKEY[k] || k;
+  const v = get(d, k);
+  if (ORD[k]) { const i = ORD[k].indexOf(v); return i < 0 ? 99 : i; }
+  if (k === "adm") return d.los * -1;
+  if (k === "memo") return memo(d);
+  return v;
+}
+function cmp(a, b) {
+  let x = sv(a, sortK), y = sv(b, sortK);
+  let r = (typeof x === "number" && typeof y === "number") ? x - y : String(x ?? "").localeCompare(String(y ?? ""), "ja");
+  if (r === 0 && C.key.startsWith("seifu_pt")) r = (ORD.ward.indexOf(a.ward) - ORD.ward.indexOf(b.ward)) || String(a.room).localeCompare(String(b.room));
+  if (r === 0 && a.no !== undefined) r = a.no - b.no;
+  return r * sortD;
+}
+const allCols = [...C.cols, ...C.edits.map(([k, l]) => [k, l]), ["memo", "メモ"]];
+$("#msort").innerHTML = allCols.map(([k, l]) => [`<option value="${k}|1">並べ替え：${l}（昇順）</option>`, `<option value="${k}|-1">並べ替え：${l}（降順）</option>`].join("")).join("");
+
+function match(d, k) {
+  const s = F[k]; if (!s.size) return true;
+  const v = get(d, k); return Array.isArray(v) ? v.some(x => s.has(x)) : s.has(v);
+}
+function rows(exclude) {
+  const q = $("#q").value.trim();
+  return C.data.filter(d => {
+    for (const [k] of C.filters) if (k !== exclude && !match(d, k)) return false;
+    if (q) { const t = [d.name, d.dx, d.note, d.proc, d.room, d.dr, memo(d)].join(" "); if (!t.includes(q)) return false; }
+    return true;
+  });
+}
+function renderFilters() {
+  $("#filters").innerHTML = C.filters.map(([k, l, opts]) => {
+    const base = rows(k);
+    return `<div class="fg"><div class="lab">${l}</div><div class="cs">` + opts.map(o => {
+      const n = base.filter(d => { const v = get(d, k); return Array.isArray(v) ? v.includes(o) : v === o; }).length;
+      return `<button class="chip ${F[k].has(o) ? "on" : ""}" data-k="${k}" data-o="${esc(o)}">${esc(o)}<span class="n">${n}</span></button>`;
+    }).join("") + `</div></div>`;
+  }).join("");
+}
+function sel(d, k, opts) {
+  const v = val(d, k), chg = auto[d.id][k] !== v;
+  return `<select class="${chg ? "chg" : ""}" data-id="${d.id}" data-k="${k}">` + opts.map(o => `<option ${o === v ? "selected" : ""}>${esc(o)}</option>`).join("") + `</select>`;
+}
+const NW = ["room","dr","adm","ward","sex","age","trans","los","no","tri","frame","name","sexage"];
+function cell(d, k) {
+  const v = d[k];
+  if (k === "tri") return `<span class="tri ${esc(v)}">${esc(v)}</span>`;
+  if (k === "name") return `<b>${esc(v)}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "");
+  if (k === "sexage") return `${esc(d.sex)} ${d.age}`;
+  if (k === "frame") return `<span class="tri ${esc(d.tri)}">${esc(d.tri)}</span> ${esc(v)}`;
+  if (k === "sp") return `${esc(d.state)}<br><span style="color:#5b6470">${esc(d.proc)}</span>`;
+  if (k === "dx" && d.res && d.res.length) return esc(v) + "<br>" + d.res.map(x => `<span class="tag">${esc(x)}</span>`).join("");
+  return esc(v);
+}
+function render() {
+  renderFilters();
+  const list = rows().sort(cmp);
+  $("#cnt").textContent = `表示 ${list.length}名 ／ 全${C.data.length}名`;
+  $("#sum").innerHTML = C.summary.map(([k, l]) => {
+    const f = C.filters.find(x => x[0] === k); const opts = f ? f[2] : [];
+    const c = {}; list.forEach(d => { const v = get(d, k); c[v] = (c[v] || 0) + 1; });
+    const keys = opts.length ? opts.filter(o => c[o]) : Object.keys(c);
+    return `<div class="sbox"><div class="st">${l}</div>` + keys.map(o => `<div class="row" data-k="${k}" data-o="${esc(o)}"><span>${esc(o)}</span><b>${c[o]}名</b></div>`).join("") + `</div>`;
+  }).join("");
+  const ar = k => sortK === k ? `<span class="ar">${sortD > 0 ? "▲" : "▼"}</span>` : "";
+  $("#th").innerHTML = `<tr>${allCols.map(([k, l]) => `<th class="c-${k}" data-s="${k}">${l}${ar(k)}</th>`).join("")}</tr>`;
+  $("#tb").innerHTML = list.length ? list.map(d => `<tr>${C.cols.map(([k]) => `<td class="${NW.includes(k) ? "nw" : ""} c-${k}">${cell(d, k)}</td>`).join("")}` +
+    C.edits.map(([k, l, o]) => `<td class="nw">${sel(d, k, o)}</td>`).join("") +
+    `<td class="c-memo"><input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></td></tr>`).join("")
+    : `<tr><td colspan="99" class="empty">該当する患者はいません</td></tr>`;
+  $("#msort").value = `${sortK}|${sortD}`;
+  const pt = C.key.startsWith("seifu_pt");
+  $("#cards").innerHTML = list.length ? list.map(d => {
+    const head = pt
+      ? `<div class="meta">${esc(d.ward)} ${esc(d.room)}　${esc(d.sex)} ${d.age}歳　${esc(d.trans)}　入院${d.los}日</div>`
+      : `<div class="meta"><span class="tri ${esc(d.tri)}">${esc(d.tri)}</span>　No.${d.no}　${esc(d.frame)}　${esc(d.sex)} ${d.age}歳</div>`;
+    const extra = pt
+      ? `<div class="meta">主治医 ${esc(d.dr)}</div>`
+      : `<div class="meta">${esc(d.state)}／${esc(d.proc)}／${esc(d.vital)}</div>` + (d.note ? `<div class="meta">${esc(d.note)}</div>` : "");
+    return `<div class="card s-${esc(val(d,"sev"))}"><div class="nm">${esc(d.name)}${d.dia ? ' <span class="tag dia">透析</span>' : ""}</div>${head}
+      <div class="dx">${esc(d.dx)}${(d.res||[]).map(x => ` <span class="tag">${esc(x)}</span>`).join("")}</div>${extra}
+      <div class="ed">${C.edits.map(([k, l, o]) => `<label>${l}${sel(d, k, o)}</label>`).join("")}
+      <label class="full">メモ<input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></label></div></div>`;
+  }).join("") : `<div class="empty">該当する患者はいません</div>`;
+}
+document.addEventListener("click", e => {
+  const h = e.target.closest("th[data-s]");
+  if (h) { const k = h.dataset.s; if (sortK === k) sortD = -sortD; else { sortK = k; sortD = 1; } render(); return; }
+  const c = e.target.closest(".chip, .sbox .row"); if (!c) return;
+  const k = c.dataset.k, o = c.dataset.o;
+  if (c.classList.contains("row")) { F[k].clear(); F[k].add(o); }
+  else F[k].has(o) ? F[k].delete(o) : F[k].add(o);
+  render();
+});
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("select[data-k]")) {
+    const id = t.dataset.id, k = t.dataset.k; saved[id] = saved[id] || {};
+    if (auto[id][k] === t.value) delete saved[id][k]; else saved[id][k] = t.value;
+    save(); render();
+  }
+  if (t.matches("input.memo")) {
+    const id = t.dataset.id; saved[id] = saved[id] || {};
+    if (t.value) saved[id].memo = t.value; else delete saved[id].memo;
+    save(); document.querySelectorAll(`input.memo[data-id="${id}"]`).forEach(x => { if (x !== t) x.value = t.value; });
+  }
+});
+$("#q").addEventListener("input", render);
+$("#msort").addEventListener("change", e => { const [k, d] = e.target.value.split("|"); sortK = k; sortD = +d; render(); });
+$("#clr").onclick = () => { Object.values(F).forEach(s => s.clear()); $("#q").value = ""; render(); };
+$("#ftg").onclick = () => { document.body.classList.toggle("open"); $("#ftg").textContent = document.body.classList.contains("open") ? "絞り込み・集計 ▲" : "絞り込み・集計 ▼"; };
+$("#sumt").onclick = () => { const s = $("#sum"); s.classList.toggle("hide"); $("#sumtg").textContent = s.classList.contains("hide") ? "▼" : "▲"; };
+// CSV
+const csvq = v => `"${String(v ?? "").replace(/"/g, '""')}"`;
+const plain = (d, k) => k === "frame" ? `${d.tri}／${d.frame}` : k === "sexage" ? `${d.sex} ${d.age}` : k === "sp" ? `${d.state}／${d.proc}` : d[k];
+$("#exp").onclick = () => {
+  const head = ["id", ...C.cols.map(c => c[1]), ...C.edits.map(e => e[1]), "メモ"];
+  const lines = [head.map(csvq).join(",")].concat(C.data.map(d =>
+    [d.id, ...C.cols.map(([k]) => plain(d, k)), ...C.edits.map(([k]) => val(d, k)), memo(d)].map(csvq).join(",")));
+  const blob = new Blob(["﻿" + lines.join("\r\n")], {type: "text/csv"});
+  const a = document.createElement("a"); const t = new Date(); const p = n => String(n).padStart(2, "0");
+  a.href = URL.createObjectURL(blob);
+  a.download = `${C.title}_${t.getFullYear()}${p(t.getMonth()+1)}${p(t.getDate())}_${p(t.getHours())}${p(t.getMinutes())}${p(t.getSeconds())}.csv`;
+  a.click(); $("#msg").textContent = "書き出しました。";
+};
+function parseCSV(text) {
+  const out = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i+1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true; else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n") { row.push(f); out.push(row); row = []; f = ""; } else if (c !== "\r") f += c;
+  }
+  if (f || row.length) { row.push(f); out.push(row); }
+  return out;
+}
+$("#impb").onclick = () => $("#imp").click();
+$("#imp").onchange = async e => {
+  const file = e.target.files[0]; if (!file) return;
+  const rowsIn = parseCSV((await file.text()).replace(/^﻿/, ""));
+  const h = rowsIn[0] || []; const idi = h.indexOf("id");
+  if (idi < 0) { $("#msg").textContent = "このページで書き出したCSVではありません。"; return; }
+  let n = 0;
+  rowsIn.slice(1).forEach(r => {
+    const id = r[idi]; if (!auto[id]) return;
+    saved[id] = {};
+    C.edits.forEach(([k, l]) => { const i = h.indexOf(l); if (i >= 0 && r[i] !== undefined && r[i] !== auto[id][k]) saved[id][k] = r[i]; });
+    const mi = h.indexOf("メモ"); if (mi >= 0 && r[mi]) saved[id].memo = r[mi];
+    n++;
+  });
+  save(); render(); $("#msg").textContent = `${n}名分を読み込みました。`; e.target.value = "";
+};
+$("#rst").onclick = () => {
+  if (!confirm("画面で変更した分類・判断・メモをすべて消して、最初の状態に戻します。よろしいですか。")) return;
+  saved = {}; save(); render(); $("#msg").textContent = "初期化しました。";
+};
+render();
+</script>
+</body>
+</html>
