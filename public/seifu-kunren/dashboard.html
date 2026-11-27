@@ -118,11 +118,11 @@ const WARDS = [
 const VENT_TOTAL = 6, VENT_INUSE = 3, DIA_IN = 5, DIA_OUT = 20, WATER = 0.4;
 const $ = s => document.querySelector(s);
 const ld = k => { try { return JSON.parse(localStorage.getItem(k) || "{}"); } catch (e) { return {}; } };
-const DIS_DEF = {"3東": 7, "3西": 7, "4東": 33, "4西": 7, "6F": 11, "バックベッド": 21}, TMP_DEF = 21, SCEN = 221;
-let st = {}; try { st = JSON.parse(localStorage.getItem("seifu_dash_v2") || "{}"); } catch (e) {}
+const DIS_DEF = {"3東": 7, "3西": 7, "4東": 33, "4西": 7, "6F": 11, "バックベッド": 4}, TMP_DEF = 21, START = 204, GOAL = 221;
+let st = {}; try { st = JSON.parse(localStorage.getItem("seifu_dash_v3") || "{}"); } catch (e) {}
 if (st.dis && st.dis["臨時病床"] !== undefined) { st.dis["バックベッド"] = st.dis["臨時病床"]; delete st.dis["臨時病床"]; }
 let tmp = st.tmp ?? TMP_DEF, dis = Object.assign({}, DIS_DEF, st.dis || {});
-const saveSt = () => { try { const o = JSON.parse(localStorage.getItem("seifu_dash_v2") || "{}"); localStorage.setItem("seifu_dash_v2", JSON.stringify({...o, tmp, dis})); } catch (e) {} };
+const saveSt = () => { try { const o = JSON.parse(localStorage.getItem("seifu_dash_v3") || "{}"); localStorage.setItem("seifu_dash_v3", JSON.stringify({...o, tmp, dis})); } catch (e) {} };
 $("#tmp").value = tmp;
 $("#tmp").addEventListener("input", e => { tmp = Math.max(0, +e.target.value || 0); saveSt(); render(); });
 $("#disin").innerHTML = Object.keys(DIS_DEF).map(w => `<label>${w === "4東" ? "4東（5階含む）" : w}<input type="number" min="0" step="1" data-w="${w}">名</label>`).join("") +
@@ -143,7 +143,7 @@ const LIFE = [
 const STAFF = [["医師", 25, 18], ["看護師", 140, 87], ["その他", 103, 64]];
 let life = Object.assign({}, Object.fromEntries(LIFE.map(([n,,d]) => [n, d])), st.life || {});
 let staff = st.staff || Object.fromEntries(STAFF.map(([n,,a]) => [n, {a, s: 0}]));
-const saveAll = () => { try { localStorage.setItem("seifu_dash_v2", JSON.stringify({tmp, dis, life, staff})); } catch (e) {} };
+const saveAll = () => { try { localStorage.setItem("seifu_dash_v3", JSON.stringify({tmp, dis, life, staff})); } catch (e) {} };
 function renderLife() {
   $("#life").innerHTML = LIFE.map(([n, opts]) => { const [t, c] = opts[life[n]] || opts[0]; return `<div class="lt ${c}" data-n="${n}"><div class="ln">${n}</div><div class="ls">${t}</div></div>`; }).join("");
 }
@@ -192,8 +192,8 @@ function render() {
   T.cur += tdz; T.dz += tdz;
   const un = acc.filter(d => d.ward === "未定").length;
   const cap = T.cap + tmp, est = T.cur - T.out + T.inn + tinn, free = cap - est;
+  $("#dissum").innerHTML = `合計 <b>${T.dz}名</b>（名簿${T.lst}名＋災害入院${T.dz}名＝在院${T.cur}名）。開始時（DAY3終了時）${START}名／DAY4終了時の想定${GOAL}名。今の見込みは <b>${est}名</b>（開始から${est - T.cur >= 0 ? "+" : ""}${est - T.cur}名）。` + (T.cur !== START ? `<b style="color:#b02a2a">　開始時の在院が${START}名と${T.cur - START > 0 ? "+" : ""}${T.cur - START}名ずれています。</b>` : "");
   rows += `<tr class="tot"><td>合計</td><td>${cap}</td><td>${T.lst}</td><td>${T.dz}</td><td>${T.cur}</td><td>${T.out ? "−" + T.out : 0}</td><td>${T.inn + tinn ? "+" + (T.inn + tinn) : 0}</td><td>${est}</td><td class="${free < 0 ? "neg" : "pos"}">${free}</td><td>${bar(est, cap)}</td></tr>`;
-  $("#dissum").innerHTML = `合計 <b>${T.dz}名</b>（名簿${T.lst}名＋災害入院${T.dz}名＝在院${T.cur}名）。シナリオのDAY4在院は${SCEN}名` + (T.cur !== SCEN ? `で、<b style="color:#b02a2a">${T.cur - SCEN > 0 ? "+" : ""}${T.cur - SCEN}名</b>の差があります。` : "で、一致しています。");
   $("#wards").innerHTML = `<table><tr><th>病棟</th><th>病床</th><th>名簿</th><th>災害入院</th><th>在院</th><th>退院可能</th><th>受入れ</th><th>見込み</th><th>空き</th><th>使用率</th></tr>${rows}</table>` +
     (un ? `<p class="note" style="margin-top:6px;color:#b02a2a;font-weight:700">受け入れると決めた ${un}名 は、病棟がまだ割り当てられていません（見込みに含まれていません）。</p>` : "");
   // KPIs
