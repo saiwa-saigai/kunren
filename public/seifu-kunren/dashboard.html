@@ -47,6 +47,24 @@ tr.tot td{font-weight:700;background:#f5f7fa}
 .disrow{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
 .disrow label{font-size:13px;font-weight:700;color:#1F3A5F;display:flex;align-items:center;gap:5px}
 .disrow input{width:58px;font:inherit;padding:2px 6px;border:1.5px solid #1F3A5F;border-radius:4px;text-align:right}
+.h2r{display:flex;justify-content:space-between;align-items:center}
+.mini{font:inherit;font-size:12px;padding:2px 9px;border:1.5px solid #9aa5b3;background:#fff;color:#5b6470;border-radius:6px;cursor:pointer;font-weight:400}
+.life{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.lt{border-radius:6px;padding:8px 10px;cursor:pointer;user-select:none;border:2px solid transparent;transition:transform .08s}
+.lt:active{transform:scale(.97)}
+.lt .ln{font-size:12px;font-weight:700;opacity:.85}
+.lt .ls{font-size:17px;font-weight:700;line-height:1.3}
+.lt.g{background:#e7f4ec;color:#1e6b42;border-color:#9fd1b3}
+.lt.y{background:#fdf5d6;color:#7a5a00;border-color:#ead27a}
+.lt.r{background:#c0392b;color:#fff;border-color:#a02d21;box-shadow:0 0 0 3px rgba(192,57,43,.18)}
+.sf{display:grid;grid-template-columns:64px 1fr 210px;gap:8px;align-items:center;margin:7px 0}
+.sf .sn{font-weight:700;color:#1F3A5F}
+.sf .in{font-size:12px;color:#5b6470;white-space:nowrap;display:flex;gap:6px;align-items:center;justify-content:flex-end}
+.sf input{width:52px;font:inherit;font-size:13px;padding:1px 5px;border:1.5px solid #b9c4d2;border-radius:4px;text-align:right}
+.sbar{position:relative;height:18px;background:#eef1f5;border-radius:3px;overflow:hidden}
+.sbar span{position:absolute;top:0;bottom:0}
+.sbar em{position:absolute;right:6px;top:0;font-style:normal;font-size:12px;font-weight:700;line-height:18px;color:#23282f}
+@media (max-width:1300px){.life{grid-template-columns:repeat(2,1fr)}}
 .res{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .rbox{border:1px solid #e3e7ec;border-radius:6px;padding:8px 10px}
 .rbox .t{font-weight:700;color:#1F3A5F;font-size:14px}
@@ -73,11 +91,13 @@ tr.tot td{font-weight:700;background:#f5f7fa}
   <div>
     <div class="panel"><h2>病棟ごとの見込み</h2><div id="wards"></div>
       <div class="legend">使用率（見込み÷病床）<i style="background:#2e8b57"></i>84%以下<i style="background:#d9b400"></i>85〜94%<i style="background:#e07b00"></i>95〜99%<i style="background:#c0392b"></i>100%以上<i style="background:#7a0d1a"></i>超過分</div></div>
-    <div class="panel"><h2>入院患者の分類</h2><div id="ptc"></div></div>
+    <div class="panel"><h2>資源</h2><div class="res" id="res"></div></div>
+    <div class="panel"><h2 class="h2r"><span>職員</span><button class="mini" id="staffrst">初期値に戻す</button></h2><div id="staff"></div></div>
   </div>
   <div>
-    <div class="panel"><h2>資源</h2><div class="res" id="res"></div></div>
     <div class="panel"><h2>受入れ要請の判断</h2><div id="inc"></div></div>
+    <div class="panel"><h2 class="h2r"><span>ライフライン・物資</span><button class="mini" id="liferst">初期値に戻す</button></h2><div class="life" id="life"></div><p class="note" style="margin:6px 0 0">タイルを押すと、状態が 緑 → 黄 → 赤 の順に切り替わります。</p></div>
+    <div class="panel"><h2>入院患者の分類</h2><div id="ptc"></div></div>
   </div>
 </div>
 </main>
@@ -94,7 +114,7 @@ const DIS_DEF = {"3東": 7, "3西": 7, "4東": 33, "4西": 7, "6F": 11, "バッ�
 let st = {}; try { st = JSON.parse(localStorage.getItem("seifu_dash_v2") || "{}"); } catch (e) {}
 if (st.dis && st.dis["臨時病床"] !== undefined) { st.dis["バックベッド"] = st.dis["臨時病床"]; delete st.dis["臨時病床"]; }
 let tmp = st.tmp ?? TMP_DEF, dis = Object.assign({}, DIS_DEF, st.dis || {});
-const saveSt = () => { try { localStorage.setItem("seifu_dash_v2", JSON.stringify({tmp, dis})); } catch (e) {} };
+const saveSt = () => { try { const o = JSON.parse(localStorage.getItem("seifu_dash_v2") || "{}"); localStorage.setItem("seifu_dash_v2", JSON.stringify({...o, tmp, dis})); } catch (e) {} };
 $("#tmp").value = tmp;
 $("#tmp").addEventListener("input", e => { tmp = Math.max(0, +e.target.value || 0); saveSt(); render(); });
 $("#disin").innerHTML = Object.keys(DIS_DEF).map(w => `<label>${w === "4東" ? "4東（5階含む）" : w}<input type="number" min="0" step="1" data-w="${w}">名</label>`).join("") +
@@ -102,6 +122,36 @@ $("#disin").innerHTML = Object.keys(DIS_DEF).map(w => `<label>${w === "4東" ? "
 const fillDis = () => document.querySelectorAll("#disin input").forEach(i => i.value = dis[i.dataset.w]);
 fillDis();
 $("#disin").addEventListener("input", e => { if (!e.target.dataset.w) return; dis[e.target.dataset.w] = Math.max(0, +e.target.value || 0); saveSt(); render(); });
+const LIFE = [
+  ["電気", [["復電","g"],["発電機","y"],["停電","r"]], 0],
+  ["水", [["通常","g"],["給水車","y"],["枯渇","r"]], 1],
+  ["酸素", [["供給あり","g"],["残り少ない","y"],["枯渇","r"]], 0],
+  ["医薬品", [["充足","g"],["不足","y"],["枯渇","r"]], 2],
+  ["食料・飲料水", [["充足","g"],["不足","y"],["枯渇","r"]], 1],
+  ["リネン", [["充足","g"],["不足","y"],["なし","r"]], 1],
+  ["エレベーター", [["使用可","g"],["点検待ち","y"],["使用不可","r"]], 1],
+  ["CT・手術室", [["使用可","g"],["一部可","y"],["使用不可","r"]], 2],
+];
+const STAFF = [["医師", 25, 18], ["看護師", 140, 87], ["その他", 103, 64]];
+let life = Object.assign({}, Object.fromEntries(LIFE.map(([n,,d]) => [n, d])), st.life || {});
+let staff = st.staff || Object.fromEntries(STAFF.map(([n,,a]) => [n, {a, s: 0}]));
+const saveAll = () => { try { localStorage.setItem("seifu_dash_v2", JSON.stringify({tmp, dis, life, staff})); } catch (e) {} };
+function renderLife() {
+  $("#life").innerHTML = LIFE.map(([n, opts]) => { const [t, c] = opts[life[n]] || opts[0]; return `<div class="lt ${c}" data-n="${n}"><div class="ln">${n}</div><div class="ls">${t}</div></div>`; }).join("");
+}
+function renderStaff() {
+  $("#staff").innerHTML = STAFF.map(([n, base]) => {
+    const o = staff[n] || {a: 0, s: 0}, tot = o.a + o.s, r = tot / base, w1 = Math.min(o.a / base, 1) * 100, w2 = Math.min(o.s / base, 1 - Math.min(o.a / base, 1)) * 100;
+    const c = r >= .85 ? "#2e8b57" : r >= .7 ? "#d9b400" : "#c0392b";
+    return `<div class="sf"><span class="sn">${n}</span><div class="sbar"><span style="left:0;width:${w1}%;background:${c}"></span><span style="left:${w1}%;width:${w2}%;background:#7f9cc0"></span><em>${tot}／${base}名　${Math.floor(r * 100 + 1e-9)}%</em></div>
+      <span class="in">出勤<input type="number" min="0" data-st="${n}" data-f="a" value="${o.a}">応援<input type="number" min="0" data-st="${n}" data-f="s" value="${o.s}"></span></div>`;
+  }).join("") + `<div class="legend" style="margin-top:2px">割合（出勤＋応援）÷平時<i style="background:#2e8b57"></i>85%以上<i style="background:#d9b400"></i>70〜84%<i style="background:#c0392b"></i>70%未満<i style="background:#7f9cc0"></i>応援</div>`;
+}
+$("#life").addEventListener("click", e => { const t = e.target.closest(".lt"); if (!t) return; const n = t.dataset.n; life[n] = ((life[n] || 0) + 1) % 3; saveAll(); renderLife(); });
+$("#staff").addEventListener("change", e => { const i = e.target; if (!i.dataset.st) return; staff[i.dataset.st] = staff[i.dataset.st] || {a: 0, s: 0}; staff[i.dataset.st][i.dataset.f] = Math.max(0, +i.value || 0); saveAll(); renderStaff(); });
+$("#liferst").onclick = () => { life = Object.fromEntries(LIFE.map(([n,,d]) => [n, d])); saveAll(); renderLife(); };
+$("#staffrst").onclick = () => { staff = Object.fromEntries(STAFF.map(([n,,a]) => [n, {a, s: 0}])); saveAll(); renderStaff(); };
+renderLife(); renderStaff();
 $("#disrst").onclick = () => { dis = Object.assign({}, DIS_DEF); tmp = TMP_DEF; $("#tmp").value = tmp; fillDis(); saveSt(); render(); };
 const v = (s, d, k) => (s[d.id] && s[d.id][k] !== undefined) ? s[d.id][k] : d[k];
 const wname = w => w === "4東" ? "4東（5階含む）" : w;
@@ -110,7 +160,7 @@ function bar(est, cap) {
   if (!cap && !est) return "";
   const r = cap ? est / cap : 9, scale = Math.max(cap, est) || 1;
   const w = Math.min(est, cap) / scale * 100, ov = Math.max(0, est - cap) / scale * 100;
-  return `<div class="bw"><div class="bar"><span style="width:${w}%;background:${lvl(r)}"></span><span style="left:${w}%;width:${ov}%;background:#7a0d1a"></span>${est > cap ? `<span style="left:${cap / scale * 100}%;width:2px;background:#23282f"></span>` : ""}</div><b style="color:${lvl(r)}">${cap ? Math.round(r * 100) + "%" : "—"}</b></div>`;
+  return `<div class="bw"><div class="bar"><span style="width:${w}%;background:${lvl(r)}"></span><span style="left:${w}%;width:${ov}%;background:#7a0d1a"></span>${est > cap ? `<span style="left:${cap / scale * 100}%;width:2px;background:#23282f"></span>` : ""}</div><b style="color:${lvl(r)}">${cap ? Math.floor(r * 100 + 1e-9) + "%" : "—"}</b></div>`;
 }
 function render() {
   const sp = ld("seifu_pt_v1"), si = ld("seifu_inc_v1");
