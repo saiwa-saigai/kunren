@@ -39,7 +39,7 @@ input[type=search]{width:100%;font:inherit;padding:6px 9px;border:1.5px solid #b
 .af{display:flex;gap:6px;margin:5px 0}.af label{flex:1;font-size:12px;color:#5b6470;display:flex;flex-direction:column}.af input,.af select{font:inherit;font-size:13px;padding:3px 5px;border:1.5px solid #b9c4d2;border-radius:4px;background:#fff;width:100%}
 .af.ck{flex-wrap:wrap;gap:4px 10px}.af.ck label{flex:none;flex-direction:row;align-items:center;gap:3px;font-size:12px;color:#23282f}.af.ck input{width:auto}
 .tag.add{background:#fbf3f4;border-color:#d9aeb4;color:#7A1F2B;font-weight:700}tr.pend td{background:#f1f1f1;color:#8a9099}tr.pend td b{color:#6c737c}.card.pend{background:#f1f1f1;opacity:.85}
-.rt{display:block;font-size:11px;color:#2e7d4f;font-weight:700}
+.rt{display:block;font-size:10px;color:#2e7d4f;font-weight:700}
 .del{font:inherit;font-size:11px;border:1px solid #d9aeb4;background:#fff;color:#7A1F2B;border-radius:4px;padding:0 5px;cursor:pointer;margin-left:3px}
 .sbox .st{font-size:12px;font-weight:700;color:#1F3A5F}
 .sbox .row{display:flex;justify-content:space-between;font-size:13px;padding:0 6px;border-radius:4px;cursor:pointer}
@@ -60,7 +60,7 @@ td.c-note,td.c-sp{min-width:76px}
 td.c-vital{min-width:72px;word-break:break-all}
 td select{font:inherit;font-size:12px;padding:1px 2px;border:1.5px solid #c3ccd8;border-radius:4px;background:#fff;max-width:84px}
 td select.chg,.card select.chg{border-color:#7A1F2B;background:#fbf3f4}
-td input.memo{font:inherit;font-size:12px;width:100%;min-width:58px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
+td input.memo{font:inherit;font-size:12px;width:100%;min-width:50px;padding:2px 5px;border:1.5px solid #c3ccd8;border-radius:4px}
 .tag{display:inline-block;font-size:11px;padding:0 6px;border-radius:999px;margin:1px 2px 0 0;border:1px solid #c9d2dd;background:#f3f5f8;white-space:nowrap}
 .tag.dia{background:#eaf1f8;border-color:#8fb0cf;color:#1F3A5F;font-weight:700}
 .tri{display:inline-block;width:34px;text-align:center;border-radius:4px;font-weight:700;font-size:12px;color:#fff}
@@ -92,7 +92,7 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:58px;padding:2px 
 </style>
 </head>
 <body>
-<header><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><span class="sp"></span><button class="hbtn" id="ftg">絞り込み・集計 ▼</button><a id="other"></a></header>
+<header><h1 id="ttl"></h1><span class="cnt" id="cnt"></span><span class="sp"></span><button class="hbtn" id="ftg">絞り込み・集計 ▼</button><a href="dashboard.html">ダッシュボード</a><a id="other"></a></header>
 <div class="layout">
 <aside>
   <p class="note" id="note"></p>
@@ -105,6 +105,9 @@ td input.memo{font:inherit;font-size:12px;width:100%;min-width:58px;padding:2px 
       <div class="af"><label>氏名<input id="a_name" placeholder="不明なら空欄"></label></div>
       <div class="af"><label>性<select id="a_sex"><option></option><option>男</option><option>女</option></select></label><label>年齢<input id="a_age" type="number" min="0"></label></div>
       <div class="af"><label>傷病名<input id="a_dx"></label></div>
+      <div class="af"><label>初回診察<input id="a_state" placeholder="例：寝たきり、GCS1-1-1"></label></div>
+      <div class="af"><label>処置<input id="a_proc" placeholder="例：気切、注入、吸引"></label></div>
+      <div class="af"><label>バイタル<input id="a_vital" placeholder="例：15/128/70/14/98%"></label></div>
       <div class="af ck" id="a_res"></div>
       <div class="af"><label>特記<input id="a_note"></label></div>
       <button class="btn" id="a_go">追加する</button>
@@ -136,7 +139,7 @@ const saveAdds = () => { try { localStorage.setItem(ADDKEY, JSON.stringify(adds)
 const BASE_N = C.data.length;
 function mkAdd(a) {
   const res = a.res || [];
-  return {...a, added: true, rcv: "受信", state: "", proc: res.join("、"), vital: "", sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
+  return {...a, added: true, rcv: "受信", state: a.state || "", proc: a.proc || res.join("、"), vital: a.vital || "", sev: ({"赤":"高","黄":"中","緑":"低"})[a.tri] || "未判定",
     care: (a.tri === "赤" || res.some(x => ["人工呼吸器","透析","吸引","気切","酸素"].includes(x))) ? "要" : "不要", dec: "未定", ward: "未定"};
 }
 adds.forEach(a => C.data.push(mkAdd(a)));
@@ -212,7 +215,7 @@ const NW = ["room","dr","adm","ward","sex","age","trans","los","no","tri","frame
 function cell(d, k) {
   const v = d[k];
   if (k === "tri") return `<span class="tri ${esc(v)}">${esc(v)}</span>`;
-  if (k === "name") return `<b>${esc(v || "（氏名不明）")}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "") + (d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : "");
+  if (k === "name") return `<b>${esc(v || "（不明）")}</b>` + (d.dia ? ` <span class="tag dia">透析</span>` : "") + (d.added ? `<br><span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : "");
   if (k === "sexage") return `${esc(d.sex)} ${esc(d.age)}`;
   if (k === "frame") return `<span class="tri ${esc(d.tri)}">${esc(d.tri)}</span> ${esc(v)}`;
   if (k === "sp") return `${esc(d.state)}<br><span style="color:#5b6470">${esc(d.proc)}</span>`;
@@ -244,7 +247,7 @@ function render() {
     const extra = pt
       ? `<div class="meta">主治医 ${esc(d.dr)}</div>`
       : `<div class="meta">${esc(d.state)}／${esc(d.proc)}／${esc(d.vital)}</div>` + (d.note ? `<div class="meta">${esc(d.note)}</div>` : "");
-    return `<div class="card s-${esc(val(d,"sev"))} ${editKeys.includes("rcv") && val(d, "rcv") === "未着" ? "pend" : ""}"><div class="nm">${esc(d.name || "（氏名不明）")}${d.dia ? ' <span class="tag dia">透析</span>' : ""}${d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : ""}</div>${head}
+    return `<div class="card s-${esc(val(d,"sev"))} ${editKeys.includes("rcv") && val(d, "rcv") === "未着" ? "pend" : ""}"><div class="nm">${esc(d.name || "（不明）")}${d.dia ? ' <span class="tag dia">透析</span>' : ""}${d.added ? ` <span class="tag add">追加</span><button class="del" data-del="${d.id}">削除</button>` : ""}</div>${head}
       <div class="dx">${esc(d.dx)}${(d.res||[]).map(x => ` <span class="tag">${esc(x)}</span>`).join("")}</div>${extra}
       <div class="ed">${C.edits.map(([k, l, o]) => `<label>${l}${sel(d, k, o)}</label>`).join("")}
       <label class="full">メモ<input class="memo" data-id="${d.id}" value="${esc(memo(d))}"></label></div></div>`;
@@ -338,10 +341,10 @@ if (C.allowAdd) {
     const no = Math.max(0, ...C.data.map(d => +d.no || 0)) + 1;
     const _n = new Date();
     const a = {id: "a" + Date.now(), rcvAt: String(_n.getHours()).padStart(2, "0") + ":" + String(_n.getMinutes()).padStart(2, "0"), no, frame: $("#a_frame").value, tri: $("#a_tri").value, name: $("#a_name").value.trim(),
-      sex: $("#a_sex").value, age: $("#a_age").value === "" ? "" : +$("#a_age").value, dx: $("#a_dx").value.trim(), note: $("#a_note").value.trim(),
+      sex: $("#a_sex").value, age: $("#a_age").value === "" ? "" : +$("#a_age").value, dx: $("#a_dx").value.trim(), note: $("#a_note").value.trim(), state: $("#a_state").value.trim(), proc: $("#a_proc").value.trim(), vital: $("#a_vital").value.trim(),
       res: [...document.querySelectorAll("#a_res input:checked")].map(x => x.value)};
     adds.push(a); saveAdds(); const d = mkAdd(a); C.data.push(d); auto[d.id] = {}; C.edits.forEach(([k]) => auto[d.id][k] = d[k]);
-    ["a_name","a_age","a_dx","a_note"].forEach(i => $("#" + i).value = ""); document.querySelectorAll("#a_res input").forEach(x => x.checked = false);
+    ["a_name","a_age","a_dx","a_note","a_state","a_proc","a_vital"].forEach(i => $("#" + i).value = ""); document.querySelectorAll("#a_res input").forEach(x => x.checked = false);
     $("#msg").textContent = `No.${no} を追加しました。`; render();
   };
 }
